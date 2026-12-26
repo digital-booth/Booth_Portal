@@ -10,17 +10,22 @@
   <style>
     body {
       font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
       -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
     }
     .main-safe-pb {
       padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
     }
     .glass-card {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
       border: 1px solid #e2e8f0;
       border-radius: 1.25rem;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
     }
     .nav-btn.active {
       color: #1e3a8a;
@@ -109,10 +114,20 @@
     </header>
 
     <!-- ERROR BANNER -->
-    <div id="appErrorBanner" class="hidden max-w-6xl mx-auto w-full px-4 pt-3">
-      <div class="bg-rose-600 text-white text-xs font-extrabold rounded-2xl px-4 py-2.5 shadow-md flex items-center justify-between gap-2">
+    <div id="appErrorBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[95] max-w-[92vw] w-full sm:max-w-lg px-2 no-print">
+      <div class="bg-rose-600 text-white text-xs font-extrabold rounded-2xl px-4 py-3 shadow-2xl border border-rose-400/50 flex items-center justify-between gap-2">
         <span id="appErrorText"></span>
-        <button onclick="this.parentElement.parentElement.classList.add('hidden')" class="opacity-80 hover:opacity-100">✕</button>
+        <button onclick="this.parentElement.parentElement.classList.add('hidden')" class="opacity-85 hover:opacity-100 px-1.5 py-0.5 rounded-lg bg-white/15">✕</button>
+      </div>
+    </div>
+
+    <!-- ADMIN IMPERSONATION BANNER -->
+    <div id="impersonateBanner" class="hidden max-w-6xl mx-auto w-full px-4 pt-3 no-print">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-black rounded-2xl px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2">
+        <span id="impersonateBannerText">👁️ आप इस समय यूज़र व्यू देख रहे हैं</span>
+        <button onclick="exitImpersonation()" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow hover:bg-slate-800">
+          ↩ वापस एडमिन पर लौटें
+        </button>
       </div>
     </div>
 
@@ -159,6 +174,21 @@
 
       <!-- TAB: DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel space-y-4">
+        <!-- Website Hero Banner -->
+        <div class="rounded-3xl bg-gradient-to-r from-blue-950 via-slate-900 to-blue-900 text-white p-5 sm:p-6 shadow-xl border border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-black">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> लाइव क्लाउड पोर्टल सक्रिय
+            </div>
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight">बूथ एवं मतदाता प्रबंधन डैशबोर्ड</h1>
+            <p class="text-xs font-bold text-slate-300">संगठन, मतदाता संपर्क, वोटर पर्ची और टीम रिपोर्टिंग का एकीकृत वेब पोर्टल</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="switchTab('voters')" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-black shadow-lg transition">मतदाता सूची खोलें</button>
+            <button onclick="switchTab('org')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black transition">बूथ पर्ची डाउनलोड</button>
+          </div>
+        </div>
+
         <!-- Notice Banner -->
         <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 flex items-start gap-2.5 shadow-sm">
           <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 text-[10px] font-black shrink-0 mt-0.5">सूचना</span>
@@ -222,9 +252,14 @@
               <input id="tmPin" type="text" required placeholder="पिन / पासवर्ड" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
               <select id="tmRole" onchange="togglePannaLimitUI()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
               <input id="tmBooth" type="text" placeholder="बूथ नं./रेंज (उदा: 1-5 या 12)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
-              <div id="tmPannaRangeWrap" class="hidden sm:col-span-2">
-                <input id="tmPannaRange" type="text" placeholder="पन्ना क्र.सं. रेंज (उदा: 1-30 या 31-60 — अधिकतम 31 वोटर)" class="w-full px-3 py-2 rounded-xl border border-orange-300 bg-orange-50 text-xs font-bold text-slate-800" />
-                <p class="text-[10px] font-bold text-orange-700 mt-1">⚠️ नियम: एक पन्ना प्रमुख को अधिकतम 30–31 क्र.सं. (वोटर) ही दिए जा सकते हैं।</p>
+              <div id="tmPannaRangeWrap" class="hidden sm:col-span-2 rounded-xl border border-orange-300 bg-orange-50 p-2.5 space-y-2">
+                <input id="tmPannaPage" type="text" placeholder="पन्ना / पेज नं. (assigned_scope, उदा: पेज 2)" class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-xs font-bold text-slate-800" />
+                <div class="grid grid-cols-3 gap-2 items-center">
+                  <input id="tmStartSr" type="number" min="1" oninput="updatePannaTotalPreview()" placeholder="स्टार्ट क्र.सं." class="px-3 py-2 rounded-xl border border-orange-200 bg-white text-xs font-bold text-slate-800" />
+                  <input id="tmEndSr" type="number" min="1" oninput="updatePannaTotalPreview()" placeholder="एंड क्र.सं." class="px-3 py-2 rounded-xl border border-orange-200 bg-white text-xs font-bold text-slate-800" />
+                  <div id="tmPannaTotalBadge" class="px-2 py-2 rounded-xl bg-white border border-orange-200 text-center text-[11px] font-black text-slate-600">कुल: 0</div>
+                </div>
+                <p class="text-[10px] font-bold text-orange-700">⚠️ नियम: एक पन्ना प्रमुख को अधिकतम 30–31 वोटर (क्र.सं.) ही दिए जा सकते हैं।</p>
               </div>
               <button id="addTeamBtn" type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">
                 टीम में जोड़ें
@@ -277,23 +312,22 @@
             <span id="voterCountBadge" class="ml-auto px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-900 text-white">0 मतदाता</span>
           </div>
         </div>
-        <div id="votersList" class="space-y-2.5"></div>
+        <div id="votersList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </section>
 
-      <!-- TAB: PROFILE -->
+      <!-- TAB: PROFILE & GUIDE -->
       <section id="tab-profile" class="tab-panel hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="space-y-4">
-            <!-- Hero Profile Card -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-4">
             <div class="glass-card overflow-hidden">
-              <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 p-5 text-white flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center text-2xl font-black shadow-lg shrink-0" id="profileAvatar">U</div>
+              <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white p-5 flex items-center gap-3.5">
+                <div id="profileAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg shrink-0">U</div>
                 <div class="min-w-0">
                   <div id="profileName" class="text-lg font-black truncate">—</div>
-                  <div id="profileMeta" class="text-xs font-bold text-orange-300 truncate">—</div>
+                  <div id="profileMeta" class="text-xs font-bold text-orange-300 truncate mt-0.5">—</div>
                 </div>
               </div>
-              <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
                   <div class="text-[10px] font-bold text-slate-500">लॉगिन आईडी</div>
                   <div id="profileId" class="text-xs font-black text-slate-900 truncate mt-0.5">—</div>
@@ -305,6 +339,10 @@
                 <div class="rounded-xl bg-orange-50 border border-orange-200 p-2.5">
                   <div class="text-[10px] font-bold text-orange-700">बूथ / क्षेत्र</div>
                   <div id="profileScope" class="text-xs font-black text-orange-900 truncate mt-0.5">—</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                  <div class="text-[10px] font-bold text-emerald-700">क्र.सं. रेंज (SR Range)</div>
+                  <div id="profileRange" class="text-xs font-black text-emerald-900 truncate mt-0.5">—</div>
                 </div>
               </div>
             </div>
@@ -322,7 +360,7 @@
               </div>
               <div class="space-y-2 text-[11px] font-bold text-slate-700">
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><strong>1. वोटर पर्ची शेयर करें:</strong> <em>मतदाता</em> टैब में हर वोटर पर <strong>📤 शेयर</strong> दबाकर सीधे WhatsApp पर पर्ची भेजें।</div>
-                <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><strong>2. मोबाइल व टैग अपडेट:</strong> <strong>✏️ एडिट</strong> बटन दबाकर मोबाइल नंबर, समर्थक/तटस्थ/प्रवासी टैग और मतदान स्थिति सेव करें।</div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><strong>2. मोबाइल व टैग अपडेट:</strong> <strong>✏️ एडिट</strong> बटन दबाकर मोबाइल नंबर, जाति, समर्थक/तटस्थ/प्रवासी टैग और मतदान स्थिति सेव करें।</div>
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><strong>3. टीम जोड़ें व पन्ना लिमिट:</strong> <em>डैशबोर्ड</em> में अपने नीचे के सदस्य जोड़ें। एक पन्ना प्रमुख को अधिकतम <strong>30–31 वोटर</strong> ही दिए जा सकते हैं।</div>
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><strong>4. PDF पर्ची डाउनलोड:</strong> <em>संगठन</em> टैब में किसी भी बूथ की <strong>पर्ची डाउनलोड</strong> या <strong>परिवार पर्ची</strong> 1 क्लिक में निकालें।</div>
               </div>
@@ -366,6 +404,14 @@
       </section>
     </main>
 
+    <!-- WEBSITE FOOTER (Desktop & Tablet) -->
+    <footer class="hidden md:block border-t border-slate-200 bg-white/80 backdrop-blur py-4 px-6 no-print">
+      <div class="max-w-6xl mx-auto flex items-center justify-between text-[11px] font-bold text-slate-500">
+        <span>© 2026 बूथ मैनेजमेंट सिस्टम — सुरक्षित क्लाउड पोर्टल</span>
+        <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Google Sheets लाइव सिंक</span>
+      </div>
+    </footer>
+
     <!-- BOTTOM NAV (Mobile Only) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-lg no-print">
       <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
@@ -400,9 +446,15 @@
         <button onclick="closeVoterEdit()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black">✕</button>
       </div>
       <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">मोबाइल नंबर</label>
-          <input id="editVoterMobile" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">मोबाइल नंबर</label>
+            <input id="editVoterMobile" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">जाति (Caste)</label>
+            <input id="editVoterCaste" type="text" placeholder="जैसे: जाट, ब्राह्मण, गुर्जर..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -465,6 +517,7 @@
     let womenOnlyEnabled = false;
     let migrantsOnlyEnabled = false;
     let pendingSupportersEnabled = false;
+    let adminImpersonatorBackup = null;
 
     try { contactedMap = JSON.parse(localStorage.getItem(STORAGE_CONTACTED_KEY) || "{}") || {}; } catch (_) {}
     try {
@@ -539,57 +592,72 @@
       }
       return null;
     }
+    function isBoothAllowedForUser(boothVal) {
+      if (["ADMIN", "ASSEMBLY"].includes(currentRole)) return true;
+      const spec = currentRole === "PANNA"
+        ? String((currentUser && currentUser.booth_no) || "").trim()
+        : [currentUser && currentUser.booth_no, currentUser && currentUser.assigned_scope].filter(Boolean).join(",");
+      if (!spec) return false;
+      const allowed = parseAllowedBoothNums(spec);
+      if (!allowed.size) return false;
+      const bNum = extractBoothNumber(boothVal);
+      return bNum !== null && allowed.has(bNum);
+    }
+    function getPollingBoothName(bNum) {
+      const n = Number(bNum);
+      const found = liveOrg.find(o => extractBoothNumber(o.booth_no || o.booth) === n);
+      if (found) return found.polling_station || found.booth_name || found.location || found.ps_name || ("बूथ नं. " + bNum);
+      return "मतदान केंद्र " + bNum;
+    }
+    function getRelativeName(v) {
+      if (!v) return "—";
+      return v.father_name || v.husband_name || v.relative_name || v.guardian_name || v.father_husband || "—";
+    }
+    async function apiCall(action, payload) {
+      const body = Object.assign({ action: action, token: sessionToken || "" }, payload || {});
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      const txt = await resp.text();
+      try {
+        return JSON.parse(txt);
+      } catch (_) {
+        throw new Error("सर्वर से सही उत्तर नहीं मिला। कृपया पुनः प्रयास करें।");
+      }
+    }
     function togglePannaLimitUI() {
       const roleSel = document.getElementById("tmRole");
       const wrap = document.getElementById("tmPannaRangeWrap");
       if (!roleSel || !wrap) return;
       if (roleSel.value === "PANNA") wrap.classList.remove("hidden");
       else wrap.classList.add("hidden");
+      updatePannaTotalPreview();
     }
-    function isBoothAllowedForUser(boothVal) {
-      if (["ADMIN", "ASSEMBLY"].includes(currentRole)) return true;
-      const bNum = extractBoothNumber(boothVal);
-      const spec = [currentUser && currentUser.booth_no, currentUser && currentUser.assigned_scope].filter(Boolean).join(",");
-      const allowed = parseAllowedBoothNums(spec);
-      if (allowed.size === 0) return true;
-      return bNum !== null && allowed.has(bNum);
-    }
-    function getRelativeName(v) {
-      if (!v) return "—";
-      const keys = Object.keys(v);
-      const exact = ["father_name", "husband_name", "relative_name", "father_husband", "guardian_name", "पिता_का_नाम", "पति_का_नाम"];
-      for (const k of exact) {
-        if (v[k]) return String(v[k]).trim();
+    function updatePannaTotalPreview() {
+      const badge = document.getElementById("tmPannaTotalBadge");
+      const sEl = document.getElementById("tmStartSr");
+      const eEl = document.getElementById("tmEndSr");
+      if (!badge || !sEl || !eEl) return;
+      const s = parseInt(sEl.value, 10);
+      const e = parseInt(eEl.value, 10);
+      if (isNaN(s) || isNaN(e) || s <= 0 || e <= 0) {
+        badge.textContent = "कुल: 0";
+        badge.className = "px-2 py-2 rounded-xl bg-white border border-orange-200 text-center text-[11px] font-black text-slate-600";
+        return;
       }
-      for (const k of keys) {
-        const kl = k.toLowerCase();
-        if (kl.includes("father") || kl.includes("husband") || kl.includes("relat") || kl.includes("guard") || kl.includes("पिता") || kl.includes("पति") || kl.includes("अभिभावक")) {
-          if (v[k]) return String(v[k]).trim();
-        }
+      if (e < s) {
+        badge.textContent = "गलत रेंज";
+        badge.className = "px-2 py-2 rounded-xl bg-rose-100 border border-rose-300 text-center text-[11px] font-black text-rose-700";
+        return;
       }
-      return "—";
-    }
-    function getPollingBoothName(boothNo) {
-      const bNum = extractBoothNumber(boothNo);
-      const sample = liveVoters.find(v => extractBoothNumber(v.booth_no) === bNum && (v.polling_booth || v.polling_station || v.booth_name));
-      if (sample) return sample.polling_booth || sample.polling_station || sample.booth_name;
-      const org = liveOrg.find(o => extractBoothNumber(o.booth_no || o.booth) === bNum);
-      return (org && (org.polling_booth || org.booth_name || org.booth_location)) || ("बूथ नं. " + (bNum || boothNo));
-    }
-
-    async function apiCall(action, params = {}) {
-      const url = new URL(apiUrl);
-      url.searchParams.set("action", action);
-      if (sessionToken) url.searchParams.set("token", sessionToken);
-      Object.keys(params).forEach(k => {
-        if (params[k] !== undefined && params[k] !== null) url.searchParams.set(k, params[k]);
-      });
-      const res = await fetch(url.toString(), { method: "GET", redirect: "follow" });
-      const txt = await res.text();
-      try {
-        return JSON.parse(txt);
-      } catch (_) {
-        throw new Error("सर्वर से सही जवाब नहीं मिला। कृपया दोबारा सिंक करें।");
+      const total = (e - s) + 1;
+      badge.textContent = `कुल: ${total}`;
+      if (total > 31) {
+        badge.className = "px-2 py-2 rounded-xl bg-rose-600 border border-rose-700 text-center text-[11px] font-black text-white";
+      } else {
+        badge.className = "px-2 py-2 rounded-xl bg-emerald-600 border border-emerald-700 text-center text-[11px] font-black text-white";
       }
     }
 
@@ -648,6 +716,9 @@
     }
 
     function logoutUser() {
+      adminImpersonatorBackup = null;
+      const ib = document.getElementById("impersonateBanner");
+      if (ib) ib.classList.add("hidden");
       localStorage.removeItem(STORAGE_TOKEN_KEY);
       localStorage.removeItem(STORAGE_SESSION_KEY);
       sessionToken = "";
@@ -752,6 +823,22 @@
           liveCandidateSettings = Object.assign(liveCandidateSettings, payload.settings || res.settings);
           localStorage.setItem(STORAGE_CANDIDATE_KEY, JSON.stringify(liveCandidateSettings));
         }
+        // ताज़ा User_Assignments से वर्तमान लॉग-इन यूज़र (booth_no, start_sr_no, end_sr_no) लाइव अपडेट करें
+        if (!adminImpersonatorBackup && currentUser && currentUser.user_id && liveUsers.length) {
+          const myId = String(currentUser.user_id).trim().toLowerCase();
+          const freshMe = liveUsers.find(u => String(u.user_id || "").trim().toLowerCase() === myId);
+          if (freshMe) {
+            currentUser = Object.assign({}, currentUser, freshMe);
+            try {
+              const savedRaw = localStorage.getItem(STORAGE_SESSION_KEY);
+              if (savedRaw) {
+                const sObj = JSON.parse(savedRaw);
+                sObj.user = currentUser;
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sObj));
+              }
+            } catch (_) {}
+          }
+        }
         try {
           localStorage.setItem(CACHE_DATA_KEY, JSON.stringify({
             sheet_id: sheetId, org: liveOrg, users: liveUsers, voters: liveVoters, notices: liveNotices
@@ -773,16 +860,25 @@
     function getVisibleVoters() {
       let filtered = liveVoters.filter(v => isBoothAllowedForUser(v.booth_no || v.booth));
       if (currentRole === "PANNA") {
-        const pannaSpec = (currentUser && (currentUser.assigned_scope || currentUser.panna_range || "")) || "";
-        const srRng = parseSrRange(pannaSpec);
-        if (srRng) {
-          const cappedEnd = Math.min(srRng.end, srRng.start + 30);
+        let startSr = parseInt((currentUser && (currentUser.start_sr_no || currentUser.start_sr)) || "", 10);
+        let endSr = parseInt((currentUser && (currentUser.end_sr_no || currentUser.end_sr)) || "", 10);
+        if (isNaN(startSr) || isNaN(endSr)) {
+          const pannaSpec = (currentUser && (currentUser.assigned_scope || currentUser.panna_range || "")) || "";
+          const srRng = parseSrRange(pannaSpec);
+          if (srRng) {
+            startSr = srRng.start;
+            endSr = srRng.end;
+          }
+        }
+        if (!isNaN(startSr) && !isNaN(endSr)) {
+          const lo = Math.min(startSr, endSr);
+          const hi = Math.min(Math.max(startSr, endSr), lo + 30);
           filtered = filtered.filter(v => {
             const sr = parseInt(v.sr_no || v.serial_no || "0", 10);
-            return !isNaN(sr) && sr >= srRng.start && sr <= cappedEnd;
+            return !isNaN(sr) && sr >= lo && sr <= hi;
           });
         } else {
-          filtered = filtered.slice(0, 31);
+          filtered = [];
         }
       }
       if (!filtered.length && liveVoters.length > 0 && ["ADMIN", "ASSEMBLY", "MANDAL", "SHAKTIKENDRA"].includes(currentRole)) {
@@ -823,6 +919,14 @@
       if (pr) pr.textContent = roleLabelHi(currentRole);
       const ps = document.getElementById("profileScope");
       if (ps) ps.textContent = scope;
+      const prg = document.getElementById("profileRange");
+      if (prg) {
+        const sSr = String(u.start_sr_no || u.start_sr || "").trim();
+        const eSr = String(u.end_sr_no || u.end_sr || "").trim();
+        if (sSr && eSr) prg.textContent = `${sSr} – ${eSr}`;
+        else if (currentRole === "PANNA" && u.assigned_scope) prg.textContent = String(u.assigned_scope);
+        else prg.textContent = "सभी क्र.सं.";
+      }
 
       const candCard = document.getElementById("candidateSettingsCard");
       if (candCard) {
@@ -915,13 +1019,63 @@
       if (!team.length) {
         el.innerHTML = `<div class="col-span-full text-center text-xs font-bold text-slate-500 py-4">आपकी टीम में अभी कोई सदस्य नहीं है।</div>`;
       } else {
-        el.innerHTML = team.map(u => `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-1">
-            <div class="text-sm font-black text-slate-900">${esc(u.name || u.user_id)}</div>
-            <div class="text-[11px] font-bold text-blue-900">${esc(roleLabelHi(u.role))} · ${esc(u.user_id)}</div>
-            <div class="text-[11px] text-slate-600">📞 ${esc(u.phone || "—")} · बूथ: <strong>${esc(u.booth_no || u.assigned_scope || "सभी")}</strong></div>
-          </div>`).join("");
+        const canImpersonate = (currentRole === "ADMIN" || !!adminImpersonatorBackup);
+        el.innerHTML = team.map(u => {
+          const uid = String(u.user_id || "");
+          return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-1">
+              <div class="text-sm font-black text-slate-900 truncate">${esc(u.name || uid)}</div>
+              <div class="text-[11px] font-bold text-blue-900">${esc(roleLabelHi(u.role))} · ${esc(uid)}</div>
+              <div class="text-[11px] text-slate-600">📞 ${esc(u.phone || "—")} · बूथ: <strong>${esc(u.booth_no || u.assigned_scope || "सभी")}</strong>${(u.start_sr_no && u.end_sr_no) ? ` · रेंज: <strong class="text-emerald-700">${esc(u.start_sr_no)}–${esc(u.end_sr_no)}</strong>` : ""}</div>
+            </div>
+            ${canImpersonate && uid ? `<button onclick="impersonateUser('${esc(uid)}')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[10px] font-black shadow" title="इस आईडी का व्यू देखें">👁️ व्यू देखें</button>` : ""}
+          </div>`;
+        }).join("");
       }
+    }
+
+    function impersonateUser(targetUserId) {
+      const target = liveUsers.find(u => String(u.user_id || "").trim().toLowerCase() === String(targetUserId || "").trim().toLowerCase());
+      if (!target) {
+        showToast("यूज़र नहीं मिला। कृपया पहले डेटा सिंक करें।");
+        return;
+      }
+      if (!adminImpersonatorBackup) {
+        adminImpersonatorBackup = {
+          user: currentUser,
+          role: currentRole
+        };
+      }
+      currentUser = normalizeRow(target);
+      currentRole = String(target.role || "PANNA").toUpperCase();
+      const uName = currentUser.name || currentUser.user_id || roleLabelHi(currentRole);
+      document.getElementById("headerUserRole").textContent = `${uName} · ${roleLabelHi(currentRole)} (व्यू मोड)`;
+      const banner = document.getElementById("impersonateBanner");
+      const bannerTxt = document.getElementById("impersonateBannerText");
+      if (banner && bannerTxt) {
+        bannerTxt.textContent = `👁️ मास्टर व्यू: आप अभी "${uName}" (${roleLabelHi(currentRole)} · ${currentUser.user_id || ""}) की आईडी देख रहे हैं`;
+        banner.classList.remove("hidden");
+      }
+      renderAdminAssemblySelector();
+      renderAll();
+      switchTab("dashboard");
+      showToast(`${uName} का व्यू खुल गया`);
+    }
+
+    function exitImpersonation() {
+      if (!adminImpersonatorBackup) return;
+      currentUser = adminImpersonatorBackup.user;
+      currentRole = adminImpersonatorBackup.role;
+      adminImpersonatorBackup = null;
+      const banner = document.getElementById("impersonateBanner");
+      if (banner) banner.classList.add("hidden");
+      const uName = (currentUser && (currentUser.name || currentUser.user_name || currentUser.user_id)) || roleLabelHi(currentRole);
+      document.getElementById("headerUserRole").textContent = `${uName} · ${roleLabelHi(currentRole)}`;
+      renderAdminAssemblySelector();
+      renderAll();
+      switchTab("dashboard");
+      showToast("वापस मुख्य एडमिन व्यू में लौट आए");
     }
 
     async function handleAddTeamMember(e) {
@@ -932,25 +1086,29 @@
       }
       const roleVal = document.getElementById("tmRole").value;
       const boothVal = document.getElementById("tmBooth").value.trim();
-      const pannaRangeVal = (document.getElementById("tmPannaRange") ? document.getElementById("tmPannaRange").value.trim() : "");
+      const pannaPageVal = (document.getElementById("tmPannaPage") ? document.getElementById("tmPannaPage").value.trim() : "");
+      const startSrRaw = (document.getElementById("tmStartSr") ? document.getElementById("tmStartSr").value.trim() : "");
+      const endSrRaw = (document.getElementById("tmEndSr") ? document.getElementById("tmEndSr").value.trim() : "");
       let startSr = "", endSr = "", voterLimit = "";
       if (roleVal === "PANNA") {
-        if (!pannaRangeVal) {
-          showErr("पन्ना प्रमुख के लिए क्र.सं. रेंज (जैसे: 1-30) भरना आवश्यक है।");
+        const s = parseInt(startSrRaw, 10);
+        const en = parseInt(endSrRaw, 10);
+        if (isNaN(s) || isNaN(en) || s <= 0 || en <= 0) {
+          showErr("पन्ना प्रमुख के लिए स्टार्ट क्र.सं. और एंड क्र.सं. दोनों भरना आवश्यक है।");
           return;
         }
-        const rng = parseSrRange(pannaRangeVal);
-        if (!rng) {
-          showErr("क्र.सं. रेंज सही प्रारूप में लिखें (उदा: 1-30 या 31-60)।");
+        if (en < s) {
+          showErr("एंड क्र.सं., स्टार्ट क्र.सं. से बड़ा या बराबर होना चाहिए।");
           return;
         }
-        if (rng.count > 31) {
-          showErr(`एक पन्ना प्रमुख को अधिकतम 31 वोटर ही दे सकते हैं! (आपने ${rng.count} वोटर चुने हैं)`);
+        const total = (en - s) + 1;
+        if (total > 31) {
+          showErr(`एक पन्ना प्रमुख को अधिकतम 31 वोटर ही दे सकते हैं! (आपने ${total} वोटर चुने हैं)`);
           return;
         }
-        startSr = String(rng.start);
-        endSr = String(rng.end);
-        voterLimit = String(rng.count);
+        startSr = String(s);
+        endSr = String(en);
+        voterLimit = String(total);
       }
       const btn = document.getElementById("addTeamBtn");
       btn.disabled = true;
@@ -964,7 +1122,7 @@
           pin: document.getElementById("tmPin").value.trim(),
           role: roleVal,
           booth_no: boothVal,
-          assigned_scope: roleVal === "PANNA" ? pannaRangeVal : boothVal,
+          assigned_scope: roleVal === "PANNA" ? (pannaPageVal || `${startSr}-${endSr}`) : boothVal,
           start_sr_no: startSr,
           end_sr_no: endSr,
           voter_limit: voterLimit,
@@ -1241,6 +1399,7 @@
               <span>म.नं.: <strong>${esc(v.house_no || "—")}</strong></span>
               <span>उम्र/लिंग: <strong>${esc(v.age || "—")}/${esc(v.gender || "—")}</strong></span>
               <span>EPIC: <strong>${esc(v.voter_id || v.epic || "—")}</strong></span>
+              ${v.caste ? `<span>जाति: <strong class="text-blue-900">${esc(v.caste)}</strong></span>` : ""}
             </div>
             ${mob ? `<div class="text-[11px] font-black text-emerald-700">📞 ${esc(mob)}</div>` : ""}
           </div>`;
@@ -1281,6 +1440,7 @@
       document.getElementById("editVoterTitle").textContent = v.name || v.voter_name || "मतदाता अपडेट करें";
       document.getElementById("editVoterSub").textContent = `बूथ: ${v.booth_no || v.booth || "—"} · क्र.सं.: ${v.sr_no || "—"} · EPIC: ${v.voter_id || v.epic || "—"}`;
       document.getElementById("editVoterMobile").value = v.mobile || v.mobile_no || "";
+      document.getElementById("editVoterCaste").value = v.caste || v.jati || "";
       document.getElementById("editVoterTag").value = v.support_tag || "";
       document.getElementById("editVoterVoted").value = String(v.voted || "NO").toUpperCase() === "YES" ? "YES" : "NO";
       document.getElementById("editVoterNotes").value = v.notes || "";
@@ -1295,6 +1455,7 @@
       const v = liveVoters.find(x => String(x.voter_id || `${x.booth_no}_${x.sr_no}`) === editingVoterKey);
       if (!v) return;
       const mob = document.getElementById("editVoterMobile").value.trim();
+      const caste = document.getElementById("editVoterCaste").value.trim();
       const tag = document.getElementById("editVoterTag").value;
       const voted = document.getElementById("editVoterVoted").value;
       const notes = document.getElementById("editVoterNotes").value.trim();
@@ -1302,13 +1463,14 @@
       btn.disabled = true;
       btn.textContent = "सेव हो रहा है...";
       try {
-        v.mobile = mob; v.mobile_no = mob; v.support_tag = tag; v.voted = voted; v.notes = notes;
+        v.mobile = mob; v.mobile_no = mob; v.caste = caste; v.support_tag = tag; v.voted = voted; v.notes = notes;
         await apiCall("save_voter_update", {
           sheet_id: activeSheetId,
           booth_no: v.booth_no || v.booth || "",
           sr_no: v.sr_no || "",
           voter_id: v.voter_id || v.epic || "",
           mobile: mob,
+          caste: caste,
           support_tag: tag,
           voted: voted,
           notes: notes
