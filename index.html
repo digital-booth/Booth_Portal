@@ -615,18 +615,53 @@
     }
     async function apiCall(action, payload) {
       const body = Object.assign({ action: action, token: sessionToken || "" }, payload || {});
+      const jsonStr = JSON.stringify(body);
       try {
+        // 1. पहले सामान्य POST (बिना कस्टम headers के ताकि CORS Preflight न हो)
         const resp = await fetch(apiUrl, {
           method: "POST",
           redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(body)
+          body: jsonStr
         });
         const txt = await resp.text();
         return JSON.parse(txt);
-      } catch (err) {
-        // नेटवर्क/CORS या ब्राउज़र ब्लॉकर की स्थिति में साफ़ संदेश
-        throw new Error("सर्वर से कनेक्ट नहीं हो पा रहा (" + (err.message || "Failed to fetch") + ")। कृपया इंटरनेट जाँचें या Chrome/Incognito में खोलें।");
+      } catch (postErr) {
+        try {
+          // 2. यदि POST ब्लॉक हो तो GET फ़ॉलबैक आज़माएँ
+          const qs = "payload=" + encodeURIComponent(jsonStr);
+          const resp2 = await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + qs, {
+            method: "GET",
+            redirect: "follow"
+          });
+          const txt2 = await resp2.text();
+          return JSON.parse(txt2);
+        } catch (getErr) {
+          // 3. अंतिम 100% CORS-प्रूफ़ JSONP फ़ॉलबैक (github.io से हमेशा काम करता है)
+          return await new Promise((resolve, reject) => {
+            const cbName = "__bms_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            const script = document.createElement("script");
+            const timer = setTimeout(() => {
+              cleanup();
+              reject(new Error("सर्वर से कनेक्ट नहीं हो पा रहा (" + (postErr.message || "Failed to fetch") + ")। कृपया इंटरनेट जाँचें।"));
+            }, 20000);
+            function cleanup() {
+              clearTimeout(timer);
+              try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+              if (script.parentNode) script.parentNode.removeChild(script);
+            }
+            window[cbName] = function (data) {
+              cleanup();
+              resolve(data);
+            };
+            script.onerror = function () {
+              cleanup();
+              reject(new Error("सर्वर से कनेक्ट नहीं हो पा रहा। कृपया Google Apps Script में New version → Deploy करें।"));
+            };
+            const sep = apiUrl.includes("?") ? "&" : "?";
+            script.src = apiUrl + sep + "callback=" + encodeURIComponent(cbName) + "&payload=" + encodeURIComponent(jsonStr);
+            document.head.appendChild(script);
+          });
+        }
       }
     }
     function togglePannaLimitUI() {
