@@ -823,7 +823,6 @@
           liveCandidateSettings = Object.assign(liveCandidateSettings, payload.settings || res.settings);
           localStorage.setItem(STORAGE_CANDIDATE_KEY, JSON.stringify(liveCandidateSettings));
         }
-        // ताज़ा User_Assignments से वर्तमान लॉग-इन यूज़र (booth_no, start_sr_no, end_sr_no) लाइव अपडेट करें
         if (!adminImpersonatorBackup && currentUser && currentUser.user_id && liveUsers.length) {
           const myId = String(currentUser.user_id).trim().toLowerCase();
           const freshMe = liveUsers.find(u => String(u.user_id || "").trim().toLowerCase() === myId);
