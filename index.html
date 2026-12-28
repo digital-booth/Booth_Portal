@@ -316,7 +316,7 @@
 
           <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <div class="text-sm font-black">अधिकृत टीम सदस्य (विधानसभा प्रभारी सहित)</div>
+              <div class="text-sm font-black">अधिकृत टीम सदस्य</div>
               <span id="teamCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-slate-800 text-blue-900 dark:text-amber-400">0</span>
             </div>
             <div id="teamList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
@@ -361,10 +361,8 @@
 
       <!-- ==================== TAB 4: PROFILE & GUIDE ==================== -->
       <section id="tab-profile" class="hidden space-y-4">
-        <!-- MEMBER PROFILE CARD -->
         <div id="myProfileCard" class="bg-gradient-to-r from-blue-950 to-slate-900 text-white rounded-3xl p-5 shadow-xl space-y-3"></div>
 
-        <!-- CANDIDATE PROFILE & 5 LIVE SLIP TEMPLATES -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
           <div class="text-base font-black">उम्मीदवार प्रोफ़ाइल व 5 लाइव वोटर पर्ची टेम्पलेट</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -416,7 +414,6 @@
           </div>
         </div>
 
-        <!-- LIVE SLIP PREVIEW -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
           <div class="flex items-center justify-between text-xs font-black">
             <span>👁️ वोटर पर्ची लाइव प्रीव्यू</span>
@@ -503,7 +500,28 @@
       return d ? parseInt(d, 10) : null;
     }
 
-    // किसी भी वोटर के लिए Org_Hierarchy से उसका ब्लॉक और ग्राम पंचायत खोजें
+    // "1-8, 10, 12, 25, 30" को Set([1,2,3,4,5,6,7,8,10,12,25,30]) में बदलें
+    function parseAllowedBoothSet(str) {
+      const set = new Set();
+      const parts = String(str || "").replace(/से|to/gi, "-").split(/[,;\n]+/);
+      for (const raw of parts) {
+        const p = raw.trim();
+        if (!p) continue;
+        if (p.includes("-")) {
+          const se = p.split("-");
+          const s = parseInt(se[0].replace(/\D/g, ""), 10);
+          const e = parseInt(se[1].replace(/\D/g, ""), 10);
+          if (!isNaN(s) && !isNaN(e)) {
+            for (let n = Math.min(s, e); n <= Math.max(s, e); n++) set.add(n);
+          }
+        } else {
+          const n = parseInt(p.replace(/\D/g, ""), 10);
+          if (!isNaN(n)) set.add(n);
+        }
+      }
+      return set;
+    }
+
     function resolveVoterGeo(v) {
       const bNum = extractBoothNumber(v.booth_no || v.booth);
       const orgMatch = liveOrg.find(o => extractBoothNumber(o.booth_no) === bNum) || {};
@@ -617,7 +635,8 @@
     async function refreshCurrentAssembly() {
       showToast("डेटा सिंक हो रहा है...");
       try {
-        const boothFilter = ["MANDAL", "SHAKTIKENDRA", "BOOTH", "PANNA"].includes(currentRole)
+        const isScopedRole = ["MANDAL", "SHAKTIKENDRA", "BOOTH", "PANNA"].includes(currentRole);
+        const boothFilter = isScopedRole
           ? [currentUser.booth_no, currentUser.assigned_scope].filter(Boolean).join(",")
           : "";
         const res = await apiCall("get_assembly_data", {
@@ -626,12 +645,46 @@
           booth_no: boothFilter
         });
         if (!res.ok) return showToast(res.error || "डेटा लोड नहीं हुआ", true);
-        liveOrg = res.org || [];
-        liveVoters = res.voters || [];
-        liveUsers = res.users || [];
+
+        let rawOrg = res.org || [];
+        let rawVoters = res.voters || [];
+        let rawUsers = res.users || [];
+
+        // सख्त रोल-आधारित फ़िल्टर (ताकि मंडल/शक्तिकेंद्र/बूथ/पन्ना को पूरी विधानसभा का डेटा कभी न दिखे)
+        if (isScopedRole) {
+          const allowedSet = parseAllowedBoothSet(boothFilter);
+          rawOrg = allowedSet.size
+            ? rawOrg.filter(o => { const bn = extractBoothNumber(o.booth_no); return bn !== null && allowedSet.has(bn); })
+            : [];
+          rawVoters = allowedSet.size
+            ? rawVoters.filter(v => { const bn = extractBoothNumber(v.booth_no || v.booth); return bn !== null && allowedSet.has(bn); })
+            : [];
+
+          if (currentRole === "PANNA" && currentUser.start_sr_no && currentUser.end_sr_no) {
+            const s = parseInt(currentUser.start_sr_no, 10);
+            const e = parseInt(currentUser.end_sr_no, 10);
+            if (!isNaN(s) && !isNaN(e)) {
+              rawVoters = rawVoters.filter(v => {
+                const sr = parseInt(v.sr_no || "0", 10);
+                return sr >= Math.min(s, e) && sr <= Math.max(s, e);
+              });
+            }
+          }
+
+          const myId = String(currentUser.user_id || "").trim().toLowerCase();
+          rawUsers = rawUsers.filter(u => {
+            const uid = String(u.user_id || "").trim().toLowerCase();
+            const by = String(u.assigned_by_id || "").trim().toLowerCase();
+            return uid === myId || by === myId;
+          });
+        }
+
+        liveOrg = rawOrg;
+        liveVoters = rawVoters;
+        liveUsers = rawUsers;
         liveNotices = res.notices || [];
         liveSettings = res.settings || {};
-        totalVotersCount = res.total_voters_count || liveVoters.length;
+        totalVotersCount = isScopedRole ? liveVoters.length : (res.total_voters_count || liveVoters.length);
         if (res.sheet_url) activeAssemblySheetUrl = res.sheet_url;
 
         fillSettingsForm();
@@ -704,7 +757,6 @@
         <span class="text-red-500">● विरोधी: ${opp}</span>
       `;
 
-      // मुख्य एडमिन के लिए विधानसभा प्रभारी भी टीम लिस्ट में सबसे ऊपर दिखेंगे
       const assemblyHeads = (currentRole === "ADMIN" ? assembliesList : []).map(a => ({
         user_id: a.access_id,
         name: a.head_name || a.assembly_name || a.access_id,
@@ -746,10 +798,7 @@
 
     async function toggleUserStatus(uid, newStatus) {
       const res = await apiCall("update_user_status_pin", {
-        access_id: activeAssemblyAccessId,
-        sheet_url: activeAssemblySheetUrl,
-        user_id: uid,
-        status: newStatus
+        access_id: activeAssemblyAccessId, sheet_url: activeAssemblySheetUrl, user_id: uid, status: newStatus
       });
       showToast(res.message || res.error, !res.ok);
       if (res.ok) refreshCurrentAssembly();
@@ -759,10 +808,7 @@
       const newPin = prompt(`यूज़र ${uid} के लिए नया PIN दर्ज करें:`);
       if (!newPin) return;
       const res = await apiCall("update_user_status_pin", {
-        access_id: activeAssemblyAccessId,
-        sheet_url: activeAssemblySheetUrl,
-        user_id: uid,
-        new_pin: newPin.trim()
+        access_id: activeAssemblyAccessId, sheet_url: activeAssemblySheetUrl, user_id: uid, new_pin: newPin.trim()
       });
       showToast(res.message || res.error, !res.ok);
     }
