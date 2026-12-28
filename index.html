@@ -102,8 +102,12 @@
           <button id="dnav-profile" onclick="switchTab('profile')" class="dnav-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition text-white/85 hover:bg-white/10">प्रोफ़ाइल व गाइड</button>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="adminMasterBtn" onclick="switchTab('master')"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-black shadow transition">
+            मास्टर
+          </button>
           <select id="adminAssemblySelect" onchange="onAdminAssemblyChange(this.value)"
-            class="hidden max-w-[145px] text-[11px] font-bold bg-white/15 text-white border border-white/25 rounded-xl px-2.5 py-1.5 focus:outline-none">
+            class="hidden max-w-[160px] text-[11px] font-black bg-white text-slate-900 border border-orange-300 rounded-xl px-2.5 py-1.5 shadow focus:outline-none focus:ring-2 focus:ring-orange-400">
           </select>
           <button onclick="refreshAllData()" title="सिंक करें"
             class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
@@ -766,10 +770,16 @@
 
     function renderAdminAssemblySelector() {
       const sel = document.getElementById("adminAssemblySelect");
-      if (currentRole !== "ADMIN") { sel.classList.add("hidden"); return; }
+      const mBtn = document.getElementById("adminMasterBtn");
+      if (currentRole !== "ADMIN") {
+        sel.classList.add("hidden");
+        if (mBtn) mBtn.classList.add("hidden");
+        return;
+      }
+      if (mBtn) mBtn.classList.remove("hidden");
       const list = liveMasterAssemblies.filter(a => String(a.role || "").toUpperCase() !== "ADMIN");
       sel.classList.remove("hidden");
-      sel.innerHTML = list.map(a => {
+      sel.innerHTML = `<option value="">-- विधानसभा चुनें --</option>` + list.map(a => {
         const sid = extractSheetId(a.sheet_id_or_url || a.sheet_id || "");
         return `<option value="${esc(sid)}" ${sid === activeSheetId ? "selected" : ""}>${esc(a.assembly_name || a.assembly_id || "विधानसभा")}</option>`;
       }).join("");
