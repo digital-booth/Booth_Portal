@@ -615,16 +615,18 @@
     }
     async function apiCall(action, payload) {
       const body = Object.assign({ action: action, token: sessionToken || "" }, payload || {});
-      const resp = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(body)
-      });
-      const txt = await resp.text();
       try {
+        const resp = await fetch(apiUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        });
+        const txt = await resp.text();
         return JSON.parse(txt);
-      } catch (_) {
-        throw new Error("सर्वर से सही उत्तर नहीं मिला। कृपया पुनः प्रयास करें।");
+      } catch (err) {
+        // नेटवर्क/CORS या ब्राउज़र ब्लॉकर की स्थिति में साफ़ संदेश
+        throw new Error("सर्वर से कनेक्ट नहीं हो पा रहा (" + (err.message || "Failed to fetch") + ")। कृपया इंटरनेट जाँचें या Chrome/Incognito में खोलें।");
       }
     }
     function togglePannaLimitUI() {
