@@ -899,6 +899,23 @@
     }
     async function refreshAllData() {
       showToast("डेटा सिंक हो रहा है...");
+      if (currentRole === "ADMIN") {
+        try {
+          const mRes = await apiCall("list_assemblies", {});
+          if (mRes && mRes.ok && Array.isArray(mRes.assemblies)) {
+            liveMasterAssemblies = mRes.assemblies.map(normalizeRow);
+            renderAdminAssemblySelector();
+            try {
+              const savedRaw = localStorage.getItem(STORAGE_SESSION_KEY);
+              if (savedRaw) {
+                const sObj = JSON.parse(savedRaw);
+                sObj.assemblies = liveMasterAssemblies;
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sObj));
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
       await loadAssemblyData(activeSheetId);
       showToast("डेटा अपडेट हो गया");
     }
