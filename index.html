@@ -3,359 +3,833 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>बूथ मैनेजमेंट पोर्टल 2.0 — लाइव क्लाउड</title>
+  <title>बूथ मैनेजमेंट पोर्टल 2.0 — स्मार्ट डिजिटल संगठन</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .dark body, body.dark { background: #0b1220; color: #f8fafc; }
-    body.dark .card-surface { background: #111c33 !important; border-color: #1e293b !important; color: #f1f5f9 !important; }
-    body.dark .text-slate-900 { color: #f8fafc !important; }
+    :root {
+      --brand-navy: #0b1936;
+      --brand-royal: #142c5c;
+      --brand-gold: #f59e0b;
+      --brand-saffron: #ea580c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    .hero-bg {
+      background-color: #071126;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 86% 22%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        linear-gradient(135deg, #071126 0%, #0f224a 52%, #09152e 100%);
+    }
+    .hero-grid-overlay {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .glass-login {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 60px -15px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+    .card-surface {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16);
+      border-color: #cbd5e1;
+    }
+
+    body.dark { background: #070d19 !important; color: #f1f5f9 !important; }
+    body.dark .card-surface {
+      background: #0f1a2e !important;
+      border-color: #1e2d4a !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5) !important;
+    }
+    body.dark .sub-surface {
+      background: #13223b !important;
+      border-color: #24385c !important;
+    }
+    body.dark .top-header-surface {
+      background: rgba(11, 18, 34, 0.92) !important;
+      border-color: #1e293b !important;
+    }
+    body.dark .text-slate-900, body.dark .text-slate-800 { color: #f8fafc !important; }
     body.dark .text-slate-700, body.dark .text-slate-600 { color: #cbd5e1 !important; }
-    body.dark input, body.dark select, body.dark textarea { background: #0b1220 !important; color: #f8fafc !important; border-color: #334155 !important; }
-    @keyframes topLoadSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-    .loading-bar-anim { animation: topLoadSlide 1.2s ease-in-out infinite; }
+    body.dark .text-slate-500 { color: #94a3b8 !important; }
+    body.dark input, body.dark select, body.dark textarea {
+      background: #091224 !important;
+      color: #f8fafc !important;
+      border-color: #2a3c5e !important;
+    }
+    body.dark .voter-table-head { background: #13223b !important; color: #e2e8f0 !important; }
+    body.dark .voter-table-row:hover { background: #13223b !important; }
+
+    @keyframes topLoadSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+    .loading-bar-anim { animation: topLoadSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate { animation: fadeSlideUp 0.24s ease-out; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+<body class="bg-slate-100/80 text-slate-900 min-h-screen antialiased selection:bg-amber-300 selection:text-slate-950">
 
   <!-- GLOBAL TOP LOADING BAR -->
-  <div id="globalLoadingBar" class="fixed top-0 inset-x-0 h-1 bg-slate-200/40 z-[130] hidden overflow-hidden no-print">
-    <div class="h-full w-1/3 bg-gradient-to-r from-blue-600 via-amber-400 to-emerald-500 loading-bar-anim"></div>
+  <div id="globalLoadingBar" class="fixed top-0 inset-x-0 h-1 bg-slate-200/30 z-[140] hidden overflow-hidden no-print">
+    <div class="h-full w-1/3 bg-gradient-to-r from-amber-400 via-orange-500 to-blue-500 loading-bar-anim"></div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toastBox" class="fixed top-4 right-4 z-[120] hidden max-w-sm px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-amber-400/50 transition-all"></div>
-  <div id="loginScreen" class="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 flex flex-col justify-between p-4">
-    <div class="max-w-md w-full mx-auto my-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
-      <div class="bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 p-6 text-center">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-950 text-amber-400 font-black text-2xl flex items-center justify-center shadow-lg">ब</div>
-        <h1 class="mt-3 text-xl font-black text-slate-950">बूथ मैनेजमेंट पोर्टल</h1>
-        <p class="text-xs font-bold text-slate-900/80">डिजिटल संगठन · मतदाता संपर्क · लाइव क्लाउड सिंक</p>
+  <!-- NOTIFICATION TOAST -->
+  <div id="toastBox" class="fixed top-4 right-4 z-[130] hidden max-w-sm px-4 py-3 rounded-2xl text-white text-xs font-bold shadow-2xl border backdrop-blur-md transition-all"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. EXECUTIVE 2-COLUMN LANDING + LOGIN SCREEN                          -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="min-h-screen hero-bg relative flex flex-col justify-between overflow-hidden">
+    <div class="hero-grid-overlay absolute inset-0 pointer-events-none"></div>
+
+    <svg class="absolute -top-24 -right-24 w-[460px] h-[460px] opacity-20 pointer-events-none" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="180" stroke="url(#gradRing)" stroke-width="1.5" stroke-dasharray="6 8"/>
+      <circle cx="200" cy="200" r="130" stroke="url(#gradRing)" stroke-width="1" opacity="0.6"/>
+      <defs>
+        <linearGradient id="gradRing" x1="0" y1="0" x2="400" y2="400">
+          <stop offset="0%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#3b82f6"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <header class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shadow-amber-500/25 ring-2 ring-amber-300/40">ब</div>
+        <div>
+          <div class="text-base sm:text-lg font-black text-white tracking-tight leading-tight">बूथ मैनेजमेंट पोर्टल</div>
+          <div class="text-[11px] font-semibold text-amber-300/90 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            लाइव क्लाउड सिंक · वर्ज़न 2.0
+          </div>
+        </div>
       </div>
-      <div class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">User ID / लॉगिन आईडी</label>
-          <input id="loginUserId" type="text" placeholder="जैसे: admin या user_id"
-            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+      <div class="hidden sm:flex items-center gap-2 text-[11px] font-bold text-slate-300">
+        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">6-स्तरीय रोल सुरक्षा</span>
+        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">2.5L+ मतदाता क्षमता</span>
+      </div>
+    </header>
+
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 lg:py-12 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
+      <div class="lg:col-span-7 space-y-6 text-white">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-bold text-amber-300">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>सुरक्षित रोल-आधारित डैशबोर्ड · लाइव क्लाउड सिंक</span>
         </div>
-        <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">PIN / पासवर्ड</label>
-          <input id="loginPin" type="password" placeholder="अपना PIN दर्ज करें"
-            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-900"
-            onkeydown="if(event.key==='Enter') doLogin()" />
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.18] tracking-tight">
+          संगठन, बूथ और मतदाता पर्ची का
+          <span class="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">स्मार्ट डिजिटल प्रबंधन</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl font-medium">
+          एडमिन से लेकर विधानसभा प्रभारी, मंडल, शक्तिकेंद्र, बूथ अध्यक्ष व पन्ना प्रमुख तक — हर किसी को केवल अपने अधिकृत क्षेत्र का लाइव डेटा, रंगीन वोटर पर्ची और मोबाइल संपर्क रिपोर्ट।
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" onclick="document.getElementById('loginUserId').focus()"
+            class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-amber-500/20 flex items-center gap-2 transition transform hover:-translate-y-0.5">
+            <span>पोर्टल में प्रवेश करें</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="openSupportWhatsApp()"
+            class="px-5 py-3 rounded-2xl bg-emerald-500/90 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-xl shadow-emerald-600/20 border border-emerald-400/40 flex items-center gap-2 transition transform hover:-translate-y-0.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>WhatsApp सहायता</span>
+          </button>
         </div>
-        <button onclick="doLogin()" id="loginBtn"
-          class="w-full py-3.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white font-black text-sm shadow-lg transition">
-          सुरक्षित लॉगिन करें →
-        </button>
+
+        <div class="grid sm:grid-cols-3 gap-3 pt-4">
+          <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center mb-2">
+              <i data-lucide="network" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-black text-white">सख्त टीम हायरार्की</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">हर अधिकारी को केवल अपनी निचली टीम व बूथ डेटा।</div>
+          </div>
+          <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-blue-400/15 text-blue-300 flex items-center justify-center mb-2">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-black text-white">5 लाइव पर्ची टेम्पलेट</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">2-कॉलम PDF प्रिंट और सीधा WhatsApp शेयर।</div>
+          </div>
+          <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-xl bg-emerald-400/15 text-emerald-300 flex items-center justify-center mb-2">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-black text-white">रियल-टाइम प्रगति</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">मोबाइल संपर्क, समर्थक टैग व एक्टिविटी लॉग।</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="glass-login rounded-3xl overflow-hidden max-w-md w-full mx-auto">
+          <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 px-6 py-5 flex items-center justify-between border-b border-amber-400/30">
+            <div>
+              <h2 class="text-lg font-black text-white">पोर्टल लॉगिन</h2>
+              <p class="text-[11px] font-semibold text-slate-300 mt-0.5">अपनी अधिकृत User ID और PIN दर्ज करें</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 flex items-center justify-center">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 space-y-4">
+            <div>
+              <label for="loginUserId" class="block text-xs font-black text-slate-700 mb-1.5">User ID / Access ID</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input id="loginUserId" type="text" autocomplete="username" placeholder="जैसे: admin या user_id"
+                  class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-300 bg-slate-50/70 text-slate-900 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="loginPin" class="block text-xs font-black text-slate-700 mb-1.5">PIN / पासवर्ड</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                </span>
+                <input id="loginPin" type="password" autocomplete="current-password" placeholder="अपना PIN दर्ज करें"
+                  class="w-full pl-10 pr-11 py-3 rounded-2xl border border-slate-300 bg-slate-50/70 text-slate-900 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700 transition"
+                  onkeydown="if(event.key==='Enter') doLogin()" />
+                <button type="button" onclick="togglePinVisibility()" title="PIN देखें/छुपाएँ"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+                  <i id="pinEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button onclick="doLogin()" id="loginBtn"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 hover:from-blue-800 hover:to-indigo-800 text-white font-black text-sm shadow-lg shadow-blue-900/25 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+              <span>सुरक्षित लॉगिन करें</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+              <span class="flex items-center gap-1"><i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i> एन्क्रिप्टेड कनेक्शन</span>
+              <button type="button" onclick="openPrivacyModal()" class="text-blue-800 hover:underline font-bold">प्राइवेसी पॉलिसी</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <footer class="max-w-md w-full mx-auto flex items-center justify-between text-[11px] text-white/70 pt-4">
+
+    <footer class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 py-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
       <span>© 2026 बूथ मैनेजमेंट पोर्टल · लाइव क्लाउड सिंक</span>
-      <button onclick="openPrivacyModal()" class="underline hover:text-amber-300">प्राइवेसी पॉलिसी</button>
+      <div class="flex items-center gap-4">
+        <button onclick="openPrivacyModal()" class="hover:text-amber-300 underline">प्राइवेसी पॉलिसी</button>
+        <button onclick="openSupportWhatsApp()" class="hover:text-emerald-300">सहायता केंद्र</button>
+      </div>
     </footer>
   </div>
 
-  <!-- ==================== MAIN APP ==================== -->
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN ENTERPRISE APPLICATION SHELL                                  -->
+  <!-- ===================================================================== -->
   <div id="mainApp" class="hidden min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
 
-    <!-- DESKTOP LEFT NAVIGATION SIDEBAR (Enterprise Layout) -->
-    <aside class="hidden md:flex md:flex-col md:w-60 lg:w-64 bg-slate-950 text-white shrink-0 border-r border-slate-800 sticky top-0 h-screen no-print">
-      <div class="p-4 border-b border-slate-800/80 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shrink-0 shadow">ब</div>
+    <!-- DESKTOP LEFT NAVIGATION SIDEBAR -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-gradient-to-b from-slate-950 via-[#0b1730] to-slate-950 text-white shrink-0 border-r border-slate-800/80 sticky top-0 h-screen no-print">
+      <div class="p-5 border-b border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-xl flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">ब</div>
         <div class="min-w-0">
           <div class="text-sm font-black tracking-tight truncate">बूथ पोर्टल 2.0</div>
           <div id="sidebarRoleBadge" class="text-[10px] font-bold text-amber-300 truncate">एंटरप्राइज़ डैशबोर्ड</div>
         </div>
       </div>
 
-      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">🏠 <span>डैशबोर्ड</span></button>
-        <button onclick="switchTab('org')" data-tab="org" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">🏛 <span>संगठन व बूथ</span></button>
-        <button onclick="switchTab('voters')" data-tab="voters" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">👥 <span>मतदाता सूची</span></button>
-        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">⚙️ <span>प्रोफ़ाइल व गाइड</span></button>
+      <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+        <div class="px-3 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">मुख्य मेन्यू</div>
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>डैशबोर्ड</span>
+        </button>
+        <button onclick="switchTab('org')" data-tab="org" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">
+          <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i><span>संगठन व बूथ</span>
+        </button>
+        <button onclick="switchTab('voters')" data-tab="voters" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>मतदाता सूची</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black transition text-left">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>प्रोफ़ाइल व गाइड</span>
+        </button>
       </nav>
 
-      <div class="p-3 border-t border-slate-800/80 space-y-2">
-        <button onclick="toggleDarkMode()" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-amber-300 text-xs font-bold flex items-center justify-center gap-2">🌙 थीम बदलें</button>
-        <button onclick="doLogout()" class="w-full py-2 px-3 rounded-xl bg-red-600/90 hover:bg-red-600 text-white text-xs font-black shadow">लॉगआउट</button>
+      <div class="p-3.5 border-t border-white/10 space-y-2.5">
+        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 flex items-center gap-2.5">
+          <div id="sidebarAvatar" class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">U</div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebarUserName" class="text-xs font-black text-white truncate">—</div>
+            <div class="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> लाइव कनेक्टेड
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleDarkMode()" class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1.5 border border-white/10">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i><span>थीम</span>
+          </button>
+          <button onclick="doLogout()" class="py-2 px-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>लॉगआउट</span>
+          </button>
+        </div>
       </div>
     </aside>
 
-    <!-- RIGHT CONTENT COLUMN -->
+    <!-- RIGHT WORKSPACE COLUMN -->
     <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- TOP HEADER -->
-    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 no-print">
-      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="md:hidden w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-lg flex items-center justify-center shrink-0">ब</div>
-          <div class="min-w-0">
-            <div class="text-sm font-black text-slate-900 dark:text-white truncate">बूथ मैनेजमेंट पोर्टल</div>
-            <div id="headerUserSubtitle" class="text-[10px] font-bold text-blue-700 dark:text-amber-300 truncate">—</div>
+      <!-- TOP STICKY HEADER -->
+      <header class="top-header-surface bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-lg flex items-center justify-center shrink-0 shadow">ब</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="pageTitleBadge" class="text-sm sm:text-base font-black text-slate-900 truncate">डैशबोर्ड ओवरव्यू</span>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> लाइव
+                </span>
+              </div>
+              <div id="headerUserSubtitle" class="text-[11px] font-bold text-blue-800 truncate">—</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="assemblySelect" onchange="onAssemblyChange()"
+              class="hidden max-w-[140px] sm:max-w-[190px] px-3 py-2 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </select>
+
+            <div class="hidden sm:flex items-center relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"></i>
+              <input id="globalSearchInput" type="search" placeholder="नाम, EPIC, मोबाइल खोजें..."
+                onkeydown="if(event.key==='Enter') runGlobalSearch()"
+                class="w-44 lg:w-56 pl-8 pr-3 py-2 rounded-xl bg-slate-100 text-slate-900 border border-slate-200 text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition" />
+            </div>
+
+            <button onclick="refreshCurrentAssembly()" title="डेटा रीफ़्रेश करें"
+              class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button onclick="toggleDarkMode()" title="नाइट मोड"
+              class="md:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+            <button onclick="doLogout()"
+              class="md:hidden px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm">लॉगआउट</button>
           </div>
         </div>
 
-        <!-- RIGHT CONTROLS -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <select id="assemblySelect" onchange="onAssemblyChange()"
-            class="hidden max-w-[140px] sm:max-w-[180px] px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
-          </select>
-          <input id="globalSearchInput" type="search" placeholder="🔍 ग्लोबल खोज..."
-            onkeydown="if(event.key==='Enter') runGlobalSearch()"
-            class="hidden sm:block w-36 lg:w-48 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
-          <button onclick="refreshCurrentAssembly()" title="डेटा रीफ़्रेश करें"
-            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black border border-slate-200">↻</button>
-          <button onclick="toggleDarkMode()" title="नाइट मोड"
-            class="md:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black border border-slate-200">🌙</button>
-          <button onclick="doLogout()"
-            class="md:hidden px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black">लॉगआउट</button>
+        <div id="impersonateBanner" class="hidden bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 px-4 py-2 text-center text-xs font-black flex flex-wrap items-center justify-center gap-3 shadow-inner">
+          <span class="flex items-center gap-1.5"><i data-lucide="eye" class="w-4 h-4"></i> <span id="impersonateText">व्यू मोड सक्रिय</span></span>
+          <button onclick="exitImpersonate()" class="px-3 py-1 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-black shadow">↩ वापस एडमिन पर लौटें</button>
+        </div>
+      </header>
+
+      <!-- NOTICES BAR -->
+      <div id="noticesBar" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 no-print">
+        <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 border border-amber-300/80 px-4 py-3 flex items-start gap-3 shadow-sm">
+          <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-amber-950">ताज़ा संगठन सूचना</div>
+            <div id="noticesText" class="text-xs text-amber-900 font-semibold mt-0.5 leading-relaxed">—</div>
+          </div>
         </div>
       </div>
 
-      <!-- IMPERSONATION BANNER -->
-      <div id="impersonateBanner" class="hidden bg-amber-400 text-slate-950 px-4 py-1.5 text-center text-xs font-black flex items-center justify-center gap-3">
-        <span id="impersonateText">व्यू मोड सक्रिय</span>
-        <button onclick="exitImpersonate()" class="px-2.5 py-0.5 rounded-lg bg-slate-950 text-white text-[10px] font-black">↩ वापस एडमिन पर लौटें</button>
-      </div>
-    </header>
+      <!-- MAIN CONTENT AREA -->
+      <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 space-y-5">
 
-    <!-- NOTICES BAR -->
-    <div id="noticesBar" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-5 pt-3 no-print">
-      <div class="card-surface rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex items-start gap-2.5 text-xs">
-        <span class="text-base">📢</span>
-        <div class="min-w-0">
-          <div class="font-black text-amber-900">ताज़ा सूचनाएँ</div>
-          <div id="noticesText" class="text-amber-800 font-semibold">—</div>
-        </div>
-      </div>
+        <!-- =============================================================== -->
+        <!-- TAB 1: EXECUTIVE DASHBOARD                                      -->
+        <!-- =============================================================== -->
+        <section id="tab-dashboard" class="space-y-5 tab-animate">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="card-surface card-hover rounded-2xl p-4 relative overflow-hidden border-t-4 border-t-blue-700">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500">कुल बूथ</div>
+                  <div id="kpiBooths" class="text-2xl sm:text-3xl font-black text-blue-900 mt-1 tracking-tight">0</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="text-[10px] font-semibold text-slate-400 mt-2">सक्रिय मतदान केंद्र</div>
+            </div>
+
+            <div class="card-surface card-hover rounded-2xl p-4 relative overflow-hidden border-t-4 border-t-slate-800">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500">कुल मतदाता</div>
+                  <div id="kpiVoters" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight">0</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="text-[10px] font-semibold text-slate-400 mt-2">पंजीकृत मतदाता सूची</div>
+            </div>
+
+            <div class="card-surface card-hover rounded-2xl p-4 relative overflow-hidden border-t-4 border-t-emerald-600">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500">मोबाइल अपडेट</div>
+                  <div id="kpiDone" class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1 tracking-tight">0</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="phone-call" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="text-[10px] font-semibold text-emerald-600 mt-2">संपर्क पूर्ण मतदाता</div>
+            </div>
+
+            <div class="card-surface card-hover rounded-2xl p-4 relative overflow-hidden border-t-4 border-t-amber-500">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500">अपडेट बाकी</div>
+                  <div id="kpiPending" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1 tracking-tight">0</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="text-[10px] font-semibold text-amber-600 mt-2">लंबित संपर्क लक्ष्य</div>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-slate-900 flex items-center gap-2">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-700"></i>
+                  <span>मोबाइल संपर्क प्रगति व समर्थन विश्लेषण</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">किसी भी श्रेणी पर क्लिक करके सीधे उन मतदाताओं की सूची देखें</p>
+              </div>
+              <span id="kpiPctText" class="px-3 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200 text-xs font-black">0.0%</span>
+            </div>
+
+            <div class="w-full h-3.5 rounded-full bg-slate-200/80 overflow-hidden p-0.5">
+              <div id="kpiPctBar" class="h-full rounded-full bg-gradient-to-r from-blue-800 via-indigo-600 to-emerald-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <button onclick="jumpToTagFilter('समर्थक')" class="rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-900 py-2.5 px-3 border border-emerald-200/80 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-emerald-700">✓ समर्थक</div>
+                  <div id="tagSupCount" class="text-lg font-black mt-0.5">0</div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </button>
+              <button onclick="jumpToTagFilter('तटस्थ')" class="rounded-2xl bg-blue-50 hover:bg-blue-100/80 text-blue-900 py-2.5 px-3 border border-blue-200/80 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-blue-700">• तटस्थ</div>
+                  <div id="tagNeuCount" class="text-lg font-black mt-0.5">0</div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              </button>
+              <button onclick="jumpToTagFilter('विरोधी')" class="rounded-2xl bg-rose-50 hover:bg-rose-100/80 text-rose-900 py-2.5 px-3 border border-rose-200/80 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-rose-700">✕ विरोधी</div>
+                  <div id="tagOppCount" class="text-lg font-black mt-0.5">0</div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              </button>
+              <button onclick="jumpToTagFilter('प्रवासी')" class="rounded-2xl bg-purple-50 hover:bg-purple-100/80 text-purple-900 py-2.5 px-3 border border-purple-200/80 text-left transition flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-purple-700">✈ प्रवासी</div>
+                  <div id="tagMigCount" class="text-lg font-black mt-0.5">0</div>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+              </button>
+            </div>
+          </div>
+
+          <div id="adminToolsPanel" class="hidden grid lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 rounded-3xl bg-gradient-to-br from-slate-950 via-[#102348] to-slate-900 text-white p-5 shadow-xl border border-amber-400/20 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-black text-amber-300 flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>मुख्य एडमिन कमांड सेंटर (2.0)</span>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">सुपर एडमिन</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="openMasterOverviewModal()" class="p-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i><span>ओवरव्यू</span>
+                </button>
+                <button onclick="openCurrentSheetUrl()" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>शीट खोलें</span>
+                </button>
+                <button onclick="downloadBoothCsvReport()" class="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i><span>CSV रिपोर्ट</span>
+                </button>
+                <button onclick="openNoticeModal()" class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="megaphone" class="w-3.5 h-3.5"></i><span>सूचना भेजें</span>
+                </button>
+                <button onclick="openActivityLogModal()" class="p-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="history" class="w-3.5 h-3.5"></i><span>एक्टिविटी लॉग</span>
+                </button>
+                <button onclick="downloadJsonBackup(this)" class="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="database-backup" class="w-3.5 h-3.5"></i><span>बैकअप JSON</span>
+                </button>
+                <button onclick="openDuplicateCheckModal()" class="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="copy-check" class="w-3.5 h-3.5"></i><span>डुप्लीकेट जांच</span>
+                </button>
+                <button onclick="openCreateAssemblyModal()" class="p-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-[11px] font-black flex items-center justify-center gap-1.5 shadow transition">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>नई विधानसभा</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-surface rounded-3xl p-5 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="text-xs font-black text-slate-900 flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
+                  <span>सहायता WhatsApp नंबर</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500 mt-1.5">यहाँ सेट किया गया नंबर लॉगिन व डैशबोर्ड के सहायता बटन से जुड़ेगा।</p>
+              </div>
+              <div class="flex gap-2">
+                <input id="adminWaInput" type="text" placeholder="10 अंकों का नंबर"
+                  class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button onclick="saveAdminWhatsapp(this)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow">सेव करें</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="teamSectionWrapper" class="grid lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-surface rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-black text-slate-900 flex items-center gap-2">
+                  <i data-lucide="users-round" class="w-4 h-4 text-blue-700"></i>
+                  <span>अधिकृत टीम सदस्य</span>
+                </div>
+                <span id="teamCountBadge" class="px-3 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200 text-[11px] font-black">0 सदस्य</span>
+              </div>
+              <div id="assemblyHeadsBox" class="hidden space-y-2 pb-3 border-b border-slate-200"></div>
+              <div id="teamList" class="grid sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="card-surface rounded-3xl p-5 space-y-3 h-fit">
+              <div class="text-sm font-black text-slate-900 flex items-center gap-2 pb-1 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center"><i data-lucide="user-plus" class="w-4 h-4"></i></span>
+                <span>नया टीम सदस्य जोड़ें</span>
+              </div>
+              <div class="space-y-2.5">
+                <input id="nuName" type="text" placeholder="पूरा नाम *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+                <input id="nuUserId" type="text" placeholder="User ID (लॉगिन आईडी) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+                <input id="nuPin" type="text" placeholder="PIN (पासवर्ड) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+                <input id="nuPhone" type="text" placeholder="मोबाइल नंबर (10 अंक)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+                <select id="nuRole" onchange="togglePannaRangeInputs()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700"></select>
+                <input id="nuBooth" type="text" placeholder="बूथ नं. (जैसे: 1-5, 10, 12)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+                <div id="pannaRangeBox" class="hidden grid grid-cols-2 gap-2">
+                  <input id="nuStartSr" type="number" placeholder="क्र.सं. से" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+                  <input id="nuEndSr" type="number" placeholder="क्र.सं. तक" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <button onclick="createTeamUser(this)" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-black shadow">सदस्य सेव करें</button>
+                  <button type="button" onclick="resetTeamUserForm()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black">रीसेट</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: ORG & BOOTHS                                             -->
+        <!-- =============================================================== -->
+        <section id="tab-org" class="hidden space-y-5 tab-animate">
+          <div id="bulkBlockCard" class="card-surface rounded-3xl p-5 space-y-3 border-l-4 border-l-amber-500">
+            <div class="text-xs font-black text-amber-700 flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>ब्लॉक व ग्राम पंचायत ऑटो-अरेंज (बूथ रेंज से)</span>
+            </div>
+            <div class="grid sm:grid-cols-4 gap-2.5">
+              <input id="bulkRange" type="text" placeholder="बूथ रेंज (जैसे: 1-5 या 1,3,5)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="bulkBlock" type="text" placeholder="ब्लॉक का नाम" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="bulkPanchayat" type="text" placeholder="ग्राम पंचायत का नाम" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <button onclick="applyBulkBlockPanchayat(this)" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs font-black shadow">अपडेट लागू करें</button>
+            </div>
+          </div>
+
+          <div class="card-surface rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4 text-blue-700"></i>
+                <span>बूथ सूची व परिवार मैपिंग</span>
+              </div>
+              <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="boothSearchInput" type="text" oninput="renderOrgTab()" placeholder="बूथ / ब्लॉक / पंचायत खोजें..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+            </div>
+            <div id="boothsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: VOTERS DIRECTORY (Gender, Age, Status & Tag Filters)     -->
+        <!-- =============================================================== -->
+        <section id="tab-voters" class="hidden space-y-5 tab-animate">
+          <div class="card-surface rounded-3xl p-5 space-y-4">
+            <!-- PRIMARY FILTER BAR -->
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="voterBoothFilter" onchange="loadBoothVotersFromFilter()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[125px]">
+                <option value="">सभी बूथ</option>
+              </select>
+              <select id="voterTagFilter" onchange="setVoterTagTab(this.value)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[115px]">
+                <option value="">सभी टैग</option>
+                <option value="समर्थक">समर्थक</option>
+                <option value="तटस्थ">तटस्थ</option>
+                <option value="विरोधी">विरोधी</option>
+                <option value="प्रवासी">प्रवासी</option>
+              </select>
+              <select id="voterGenderFilter" onchange="voterDisplayLimit=200; renderVotersTab()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[115px]">
+                <option value="">सभी लिंग</option>
+                <option value="M">👨 पुरुष</option>
+                <option value="F">👩 महिला</option>
+                <option value="O">अन्य</option>
+              </select>
+              <select id="voterAgeFilter" onchange="voterDisplayLimit=200; renderVotersTab()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[130px]">
+                <option value="">सभी उम्र</option>
+                <option value="18-25">18–25 (युवा)</option>
+                <option value="26-40">26–40 वर्ष</option>
+                <option value="41-60">41–60 वर्ष</option>
+                <option value="60+">60+ (वरिष्ठ)</option>
+              </select>
+              <select id="voterStatusFilter" onchange="voterDisplayLimit=200; renderVotersTab()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[135px]">
+                <option value="">सभी स्थिति</option>
+                <option value="HAS_MOBILE">📞 मोबाइल उपलब्ध</option>
+                <option value="NO_MOBILE">⏳ मोबाइल बाकी</option>
+                <option value="VOTED_YES">✅ मतदान पूर्ण (YES)</option>
+              </select>
+
+              <div class="relative flex-1 min-w-[190px]">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="voterSearchInput" type="text" oninput="voterDisplayLimit=200; renderVotersTab()" placeholder="नाम, पिता/पति, EPIC, मोबाइल, जाति..."
+                  class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="resetVoterFilters()" title="सभी फ़िल्टर रीसेट करें"
+                  class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black border border-slate-200">
+                  रीसेट
+                </button>
+                <button type="button" onclick="setVoterViewMode('cards')" id="btnViewCards" title="कार्ड व्यू"
+                  class="px-3 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-black flex items-center gap-1">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="setVoterViewMode('table')" id="btnViewTable" title="टेबल व्यू"
+                  class="px-3 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-black flex items-center gap-1">
+                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="printCurrentFilteredVotersPdf()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 shadow">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>पर्ची PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- SUPPORT TAG FILTER PILLS -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button data-vtab="" onclick="setVoterTagTab('')" class="vtab-btn px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow">सभी मतदाता</button>
+                <button data-vtab="समर्थक" onclick="setVoterTagTab('समर्थक')" class="vtab-btn px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black">✓ समर्थक</button>
+                <button data-vtab="तटस्थ" onclick="setVoterTagTab('तटस्थ')" class="vtab-btn px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-black">• तटस्थ</button>
+                <button data-vtab="विरोधी" onclick="setVoterTagTab('विरोधी')" class="vtab-btn px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-black">✕ विरोधी</button>
+                <button data-vtab="प्रवासी" onclick="setVoterTagTab('प्रवासी')" class="vtab-btn px-3.5 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-black">✈ प्रवासी</button>
+              </div>
+              <div id="voterSummaryLine" class="text-[11px] font-extrabold text-slate-500">0 मतदाता दिख रहे हैं</div>
+            </div>
+
+            <!-- VOTERS CONTAINER -->
+            <div id="votersCardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+            <!-- LOAD MORE PAGINATION -->
+            <div id="voterLoadMoreBox" class="hidden flex flex-wrap items-center justify-center gap-2.5 pt-3">
+              <button onclick="loadMoreVoters(200)" class="px-5 py-2.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow flex items-center gap-1.5">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i><span>और 200 मतदाता दिखाएँ</span>
+              </button>
+              <button onclick="loadAllFilteredVoters()" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow">सभी दिखाएँ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: PROFILE, VISUAL SLIP TEMPLATES & GUIDE                   -->
+        <!-- =============================================================== -->
+        <section id="tab-profile" class="hidden space-y-5 tab-animate">
+          <div id="profileHeroCard" class="rounded-3xl hero-bg text-white p-6 shadow-2xl border border-amber-400/20 space-y-5 relative overflow-hidden"></div>
+
+          <div id="candidateSettingsCard" class="hidden card-surface rounded-3xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <div class="text-sm font-black text-slate-900 flex items-center gap-2">
+                  <i data-lucide="badge-check" class="w-4 h-4 text-amber-600"></i>
+                  <span>उम्मीदवार प्रोफ़ाइल व 5 लाइव वोटर पर्ची टेम्पलेट</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">नीचे से अपनी पसंद की रंगीन पर्ची थीम चुनें और उम्मीदवार विवरण सेव करें</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">एडमिन / विधानसभा प्रभारी</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="templateVisualPicker">
+              <button type="button" onclick="pickSlipTemplate('classic')" data-tpl="classic" class="tpl-card rounded-2xl border-2 border-slate-200 p-2 text-left transition hover:border-blue-600">
+                <div class="h-9 rounded-xl bg-gradient-to-r from-slate-900 to-blue-900 mb-2 flex items-center px-2 text-[9px] font-black text-amber-300">रॉयल नेवी</div>
+                <div class="text-[11px] font-black text-slate-900">क्लासिक रॉयल</div>
+              </button>
+              <button type="button" onclick="pickSlipTemplate('bjp')" data-tpl="bjp" class="tpl-card rounded-2xl border-2 border-slate-200 p-2 text-left transition hover:border-orange-500">
+                <div class="h-9 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 mb-2 flex items-center px-2 text-[9px] font-black text-white">भगवा थीम</div>
+                <div class="text-[11px] font-black text-slate-900">भगवा (BJP)</div>
+              </button>
+              <button type="button" onclick="pickSlipTemplate('tricolor')" data-tpl="tricolor" class="tpl-card rounded-2xl border-2 border-slate-200 p-2 text-left transition hover:border-emerald-600">
+                <div class="h-9 rounded-xl bg-gradient-to-r from-orange-500 via-white to-emerald-600 border border-slate-200 mb-2 flex items-center px-2 text-[9px] font-black text-slate-900">तिरंगा थीम</div>
+                <div class="text-[11px] font-black text-slate-900">तिरंगा</div>
+              </button>
+              <button type="button" onclick="pickSlipTemplate('blue')" data-tpl="blue" class="tpl-card rounded-2xl border-2 border-slate-200 p-2 text-left transition hover:border-sky-500">
+                <div class="h-9 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 mb-2 flex items-center px-2 text-[9px] font-black text-white">क्लीन ब्लू</div>
+                <div class="text-[11px] font-black text-slate-900">नीला-सफ़ेद</div>
+              </button>
+              <button type="button" onclick="pickSlipTemplate('bw')" data-tpl="bw" class="tpl-card rounded-2xl border-2 border-slate-200 p-2 text-left transition hover:border-slate-900">
+                <div class="h-9 rounded-xl bg-slate-900 mb-2 flex items-center px-2 text-[9px] font-black text-white">B&amp;W प्रिंट</div>
+                <div class="text-[11px] font-black text-slate-900">ब्लैक &amp; व्हाइट</div>
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input id="setCandName" type="text" placeholder="उम्मीदवार का नाम" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="setPartyName" type="text" placeholder="पार्टी / संगठन का नाम" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="setSlogan" type="text" placeholder="नारा / संदेश" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="setDate" type="text" placeholder="मतदान दिनांक (जैसे: 25 नवंबर)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="setTime" type="text" placeholder="समय (जैसे: सुबह 7 से शाम 6)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <select id="setTemplate" onchange="highlightSelectedTemplate(this.value)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+                <option value="classic">क्लासिक रॉयल</option>
+                <option value="bjp">भगवा (BJP थीम)</option>
+                <option value="tricolor">तिरंगा (Congress थीम)</option>
+                <option value="blue">नीला-सफ़ेद (क्लीन)</option>
+                <option value="bw">ब्लैक &amp; व्हाइट (प्रिंट फ्रेंडली)</option>
+              </select>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="sub-surface rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3.5 flex items-center gap-3 cursor-pointer hover:border-blue-500 transition">
+                <img id="previewCandPhoto" src="https://placehold.co/64x64/1e3a8a/ffffff?text=Photo" alt="Candidate" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+                <div class="min-w-0 flex-1 text-xs font-bold">
+                  <div class="text-slate-900">उम्मीदवार फ़ोटो अपलोड</div>
+                  <input type="file" accept="image/*" onchange="compressAndStoreImage(this, 'photo')" class="mt-1 block w-full text-[10px] text-slate-500" />
+                </div>
+              </label>
+              <label class="sub-surface rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3.5 flex items-center gap-3 cursor-pointer hover:border-blue-500 transition">
+                <img id="previewCandSymbol" src="https://placehold.co/64x64/f59e0b/0f172a?text=Symbol" alt="Symbol" class="w-12 h-12 rounded-xl object-contain bg-white p-1 border border-slate-200 shrink-0" />
+                <div class="min-w-0 flex-1 text-xs font-bold">
+                  <div class="text-slate-900">चुनाव चिन्ह अपलोड</div>
+                  <input type="file" accept="image/*" onchange="compressAndStoreImage(this, 'symbol')" class="mt-1 block w-full text-[10px] text-slate-500" />
+                </div>
+              </label>
+            </div>
+
+            <button onclick="saveCandidateSettings(this)" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-black shadow-lg flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i><span>प्रोफ़ाइल व टेम्पलेट सेव करें</span>
+            </button>
+          </div>
+
+          <div class="card-surface rounded-3xl p-6 space-y-4">
+            <div class="text-sm font-black text-slate-900 flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4 text-blue-700"></i>
+              <span>पोर्टल उपयोग गाइड</span>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+              <div class="sub-surface rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                <div class="font-black text-blue-900">1. डैशबोर्ड व टीम</div>
+                <p class="text-slate-600 leading-relaxed">अपने क्षेत्र के कुल बूथ, मतदाता, मोबाइल अपडेट % देखें और अपनी निचली टीम जोड़ें व कॉल करें।</p>
+              </div>
+              <div class="sub-surface rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                <div class="font-black text-amber-700">2. संगठन व बूथ</div>
+                <p class="text-slate-600 leading-relaxed">ब्लॉक व ग्राम पंचायत ऑटो-अरेंज करें तथा किसी भी बूथ की रंगीन <strong>🖨 पर्ची PDF</strong> या <strong>💬 WA रिपोर्ट</strong> निकालें।</p>
+              </div>
+              <div class="sub-surface rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                <div class="font-black text-emerald-700">3. मतदाता संपर्क</div>
+                <p class="text-slate-600 leading-relaxed">महिला/पुरुष, उम्र व समर्थक टैब से फ़िल्टर करें, मोबाइल/मतदान स्थिति अपडेट करें और सीधे WhatsApp पर्ची भेजें।</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
     </div>
 
-    <!-- CONTENT WRAPPER -->
-    <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 space-y-4">
-
-      <!-- ============ TAB 1: DASHBOARD ============ -->
-      <section id="tab-dashboard" class="space-y-4">
-        <!-- KPI CARDS -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-500">कुल बूथ</div>
-            <div id="kpiBooths" class="text-2xl font-black text-blue-900 mt-1">0</div>
-          </div>
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-500">कुल मतदाता</div>
-            <div id="kpiVoters" class="text-2xl font-black text-slate-900 mt-1">0</div>
-          </div>
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-500">मोबाइल अपडेट</div>
-            <div id="kpiDone" class="text-2xl font-black text-emerald-700 mt-1">0</div>
-          </div>
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-500">अपडेट बाकी</div>
-            <div id="kpiPending" class="text-2xl font-black text-amber-600 mt-1">0</div>
-          </div>
-        </div>
-
-        <!-- PROGRESS BAR & TAGS -->
-        <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between text-xs font-black">
-            <span>मोबाइल संपर्क प्रगति रिपोर्ट</span>
-            <span id="kpiPctText" class="text-blue-900">0.0%</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
-            <div id="kpiPctBar" class="h-full bg-gradient-to-r from-blue-900 to-emerald-500 transition-all" style="width:0%"></div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-black text-center">
-            <div class="rounded-xl bg-emerald-50 text-emerald-800 py-1.5 px-2 border border-emerald-200">समर्थक: <span id="tagSupCount">0</span></div>
-            <div class="rounded-xl bg-blue-50 text-blue-800 py-1.5 px-2 border border-blue-200">तटस्थ: <span id="tagNeuCount">0</span></div>
-            <div class="rounded-xl bg-red-50 text-red-800 py-1.5 px-2 border border-red-200">विरोधी: <span id="tagOppCount">0</span></div>
-            <div class="rounded-xl bg-purple-50 text-purple-800 py-1.5 px-2 border border-purple-200">प्रवासी: <span id="tagMigCount">0</span></div>
-          </div>
-        </div>
-
-        <!-- ADMIN TOOLS PANEL -->
-        <div id="adminToolsPanel" class="hidden grid md:grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-4 shadow-lg space-y-3">
-            <div class="text-xs font-black text-amber-300">🛡️ मुख्य एडमिन टूल्स (2.0)</div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openMasterOverviewModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black">📊 मास्टर ओवरव्यू</button>
-              <button onclick="openCurrentSheetUrl()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black">🔗 शीट खोलें</button>
-              <button onclick="downloadBoothCsvReport()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-black">📥 CSV रिपोर्ट</button>
-              <button onclick="openNoticeModal()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-black">📢 सूचना भेजें</button>
-              <button onclick="openActivityLogModal()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-black">📜 एक्टिविटी लॉग</button>
-              <button onclick="downloadJsonBackup(this)" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-black">💾 बैकअप (JSON)</button>
-              <button onclick="openDuplicateCheckModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black">🔍 डुप्लीकेट जांच</button>
-              <button onclick="openCreateAssemblyModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-[11px] font-black">+ नई विधानसभा शीट बनाएँ</button>
-            </div>
-          </div>
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="text-xs font-black text-slate-900">💬 सहायता WhatsApp नंबर सेट करें</div>
-            <div class="flex gap-2">
-              <input id="adminWaInput" type="text" placeholder="10 अंकों का नंबर (जैसे: 98290XXXXX)"
-                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              <button onclick="saveAdminWhatsapp(this)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow">सेव करें</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TEAM MANAGEMENT WRAPPER (Hidden for PANNA) -->
-        <div id="teamSectionWrapper" class="grid lg:grid-cols-3 gap-3">
-          <div class="lg:col-span-2 card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-black text-slate-900">अधिकृत टीम सदस्य</div>
-              <span id="teamCountBadge" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[10px] font-black">0 सदस्य</span>
-            </div>
-            <div id="assemblyHeadsBox" class="hidden space-y-2 pb-2 border-b border-slate-200"></div>
-            <div id="teamList" class="grid sm:grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="text-xs font-black text-slate-900">+ नया टीम सदस्य जोड़ें</div>
-            <input id="nuName" type="text" placeholder="पूरा नाम" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="nuUserId" type="text" placeholder="User ID (लॉगिन आईडी)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="nuPin" type="text" placeholder="PIN (पासवर्ड)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="nuPhone" type="text" placeholder="मोबाइल नंबर (10 अंक)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <select id="nuRole" onchange="togglePannaRangeInputs()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
-            <input id="nuBooth" type="text" placeholder="बूथ नं. (जैसे: 1-5, 10, 12)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <div id="pannaRangeBox" class="hidden grid grid-cols-2 gap-2">
-              <input id="nuStartSr" type="number" placeholder="क्र.सं. से" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              <input id="nuEndSr" type="number" placeholder="क्र.सं. तक" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            </div>
-            <div class="flex gap-2">
-              <button onclick="createTeamUser(this)" class="flex-1 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">टीम सदस्य सेव करें</button>
-              <button type="button" onclick="resetTeamUserForm()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black">रीसेट</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ TAB 2: ORG & BOOTHS ============ -->
-      <section id="tab-org" class="hidden space-y-4">
-        <div id="bulkBlockCard" class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="text-xs font-black text-amber-700">⚡ ब्लॉक व ग्राम पंचायत ऑटो-अरेंज (बूथ रेंज से)</div>
-          <div class="grid sm:grid-cols-4 gap-2.5">
-            <input id="bulkRange" type="text" placeholder="बूथ रेंज (जैसे: 1-5 या 1,3,5)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="bulkBlock" type="text" placeholder="ब्लॉक का नाम" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="bulkPanchayat" type="text" placeholder="ग्राम पंचायत का नाम" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <button onclick="applyBulkBlockPanchayat(this)" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow">अपडेट लागू करें</button>
-          </div>
-        </div>
-
-        <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-black text-slate-900">🏛 बूथ सूची व परिवार मैपिंग</div>
-            <input id="boothSearchInput" type="text" oninput="renderOrgTab()" placeholder="बूथ / ब्लॉक / पंचायत खोजें..."
-              class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold w-full sm:w-64" />
-          </div>
-          <div id="boothsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- ============ TAB 3: VOTERS ============ -->
-      <section id="tab-voters" class="hidden space-y-4">
-        <div class="card-surface rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex flex-wrap gap-2">
-            <select id="voterBoothFilter" onchange="loadBoothVotersFromFilter()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-[130px]">
-              <option value="">सभी बूथ</option>
-            </select>
-            <select id="voterTagFilter" onchange="setVoterTagTab(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold min-w-[120px]">
-              <option value="">सभी टैग</option>
-              <option value="समर्थक">समर्थक</option>
-              <option value="तटस्थ">तटस्थ</option>
-              <option value="विरोधी">विरोधी</option>
-              <option value="प्रवासी">प्रवासी</option>
-            </select>
-            <input id="voterSearchInput" type="text" oninput="renderVotersTab()" placeholder="नाम, पिता/पति, EPIC, मोबाइल खोजें..."
-              class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <button onclick="printCurrentFilteredVotersPdf()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black">🖨 पर्ची PDF</button>
-          </div>
-
-          <div class="flex flex-wrap gap-1.5">
-            <button data-vtab="" onclick="setVoterTagTab('')" class="vtab-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow">सभी मतदाता</button>
-            <button data-vtab="समर्थक" onclick="setVoterTagTab('समर्थक')" class="vtab-btn px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black">✓ समर्थक</button>
-            <button data-vtab="तटस्थ" onclick="setVoterTagTab('तटस्थ')" class="vtab-btn px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-black">• तटस्थ</button>
-            <button data-vtab="विरोधी" onclick="setVoterTagTab('विरोधी')" class="vtab-btn px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 text-[11px] font-black">✕ विरोधी</button>
-            <button data-vtab="प्रवासी" onclick="setVoterTagTab('प्रवासी')" class="vtab-btn px-3 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-black">✈ प्रवासी</button>
-          </div>
-
-          <div id="voterSummaryLine" class="text-[11px] font-bold text-slate-600">0 मतदाता दिख रहे हैं</div>
-          <div id="votersCardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <div id="voterLoadMoreBox" class="hidden flex flex-wrap items-center justify-center gap-2 pt-3">
-            <button onclick="loadMoreVoters(200)" class="px-5 py-2.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">⬇️ और 200 मतदाता दिखाएँ</button>
-            <button onclick="loadAllFilteredVoters()" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow">सभी दिखाएँ</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ TAB 4: PROFILE & GUIDE ============ -->
-      <section id="tab-profile" class="hidden space-y-4">
-        <div id="profileHeroCard" class="rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white p-5 shadow-xl space-y-4"></div>
-
-        <!-- CANDIDATE SETTINGS (ADMIN / ASSEMBLY ONLY) -->
-        <div id="candidateSettingsCard" class="hidden card-surface rounded-3xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="text-sm font-black text-slate-900">🪪 उम्मीदवार प्रोफ़ाइल व 5 लाइव वोटर पर्ची टेम्पलेट</div>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <input id="setCandName" type="text" placeholder="उम्मीदवार का नाम" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="setPartyName" type="text" placeholder="पार्टी / संगठन का नाम" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="setSlogan" type="text" placeholder="नारा / संदेश" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="setDate" type="text" placeholder="मतदान दिनांक (जैसे: 25 नवंबर)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <input id="setTime" type="text" placeholder="समय (जैसे: सुबह 7 से शाम 6)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-            <select id="setTemplate" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-              <option value="classic">क्लासिक रॉयल</option>
-              <option value="bjp">भगवा (BJP थीम)</option>
-              <option value="tricolor">तिरंगा (Congress थीम)</option>
-              <option value="blue">नीला-सफ़ेद (क्लीन)</option>
-              <option value="bw">ब्लैक & व्हाइट (प्रिंट फ्रेंडली)</option>
-            </select>
-          </div>
-          <div class="grid sm:grid-cols-2 gap-3 text-xs font-bold">
-            <label class="block">उम्मीदवार फ़ोटो अपलोड करें (Auto-Compress):
-              <input type="file" accept="image/*" onchange="compressAndStoreImage(this, 'photo')" class="mt-1 block w-full text-[11px]" />
-            </label>
-            <label class="block">चुनाव चिन्ह अपलोड करें (Auto-Compress):
-              <input type="file" accept="image/*" onchange="compressAndStoreImage(this, 'symbol')" class="mt-1 block w-full text-[11px]" />
-            </label>
-          </div>
-          <button onclick="saveCandidateSettings(this)" class="px-5 py-2.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">💾 प्रोफ़ाइल व टेम्पलेट सेव करें</button>
-        </div>
-
-        <!-- PORTAL GUIDE -->
-        <div class="card-surface rounded-3xl bg-white border border-slate-200 p-5 shadow-sm space-y-2 text-xs text-slate-700 font-semibold">
-          <div class="text-sm font-black text-slate-900">📖 पोर्टल उपयोग गाइड</div>
-          <p>• <strong>डैशबोर्ड:</strong> कुल बूथ, मतदाता, मोबाइल अपडेट % और अपनी निचली टीम की स्थिति देखें।</p>
-          <p>• <strong>संगठन व बूथ:</strong> किसी भी बूथ पर <strong>🖨 पर्ची PDF</strong>, <strong>💬 WA रिपोर्ट</strong> या <strong>👁️ बूथ देखें</strong> दबाएँ।</p>
-          <p>• <strong>मतदाता सूची:</strong> समर्थक/तटस्थ/विरोधी/प्रवासी टैब से फ़िल्टर करें और <strong>✏️ एडिट</strong> से मोबाइल नंबर तुरंत सेव करें।</p>
-        </div>
-      </section>
-
-    </main>
-    </div><!-- /RIGHT CONTENT COLUMN -->
-
-    <!-- MOBILE BOTTOM NAV -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-950 text-white flex justify-around py-2 z-50 border-t border-white/10 no-print">
-      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mnav-btn flex flex-col items-center text-[10px] font-bold">🏠<span>डैशबोर्ड</span></button>
-      <button onclick="switchTab('org')" data-tab="org" class="mnav-btn flex flex-col items-center text-[10px] font-bold">🏛<span>संगठन</span></button>
-      <button onclick="switchTab('voters')" data-tab="voters" class="mnav-btn flex flex-col items-center text-[10px] font-bold">👥<span>मतदाता</span></button>
-      <button onclick="switchTab('profile')" data-tab="profile" class="mnav-btn flex flex-col items-center text-[10px] font-bold">⚙️<span>प्रोफ़ाइल</span></button>
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur-md text-white flex justify-around py-2.5 z-50 border-t border-white/10 no-print">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>डैशबोर्ड</span>
+      </button>
+      <button onclick="switchTab('org')" data-tab="org" class="mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="building-2" class="w-4 h-4"></i><span>संगठन</span>
+      </button>
+      <button onclick="switchTab('voters')" data-tab="voters" class="mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="users" class="w-4 h-4"></i><span>मतदाता</span>
+      </button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="settings" class="w-4 h-4"></i><span>प्रोफ़ाइल</span>
+      </button>
     </nav>
   </div>
 
-  <!-- FLOATING WHATSAPP SUPPORT -->
+  <!-- FLOATING WHATSAPP SUPPORT BUTTON -->
   <a id="floatingWaBtn" href="javascript:void(0)" onclick="openSupportWhatsApp()" title="WhatsApp सहायता"
-    class="fixed bottom-20 md:bottom-6 right-4 z-[85] p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl border-2 border-white flex items-center justify-center transition transform hover:scale-105 no-print">
+    class="fixed bottom-20 md:bottom-6 right-4 z-[85] p-3.5 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white shadow-2xl shadow-emerald-600/35 border-2 border-white flex items-center justify-center transition transform hover:scale-105 no-print">
     <i data-lucide="message-circle" class="w-6 h-6"></i>
   </a>
 
-  <!-- REUSABLE MODAL OVERLAY (Edit Voter / User / Notice / Logs / Privacy) -->
-  <div id="modalOverlay" class="hidden fixed inset-0 z-[110] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+  <!-- REUSABLE MODAL OVERLAY -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-[110] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 no-print"
     onclick="if(event.target===this) closeModal()">
-    <div id="modalContent" class="card-surface w-full max-w-md max-h-[88vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-3"></div>
+    <div id="modalContent" class="card-surface w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl p-5 space-y-3.5"></div>
   </div>
 
   <script>
@@ -374,8 +848,15 @@
     let liveSettings = { slip_template: "classic" };
     let liveStats = null;
     let voterDisplayLimit = 200;
+    let voterViewMode = "cards";
     let adminImpersonatorBackup = null;
     let supportWhatsappNumber = "";
+
+    function refreshIcons() {
+      if (window.lucide) {
+        try { lucide.createIcons(); } catch (_) {}
+      }
+    }
 
     function esc(str) {
       return String(str == null ? "" : str)
@@ -386,13 +867,34 @@
         .replace(/'/g, "&#39;");
     }
 
+    function normalizeGenderCode(g) {
+      const s = String(g || "").trim().toLowerCase();
+      if (!s) return "";
+      if (s === "m" || s.startsWith("male") || s.includes("पुरुष") || s === "पु" || s === "पु.") return "M";
+      if (s === "f" || s.startsWith("female") || s.includes("महिला") || s.includes("स्त्री") || s === "म" || s === "म.") return "F";
+      return "O";
+    }
+
+    function genderLabelHi(g) {
+      const code = normalizeGenderCode(g);
+      if (code === "M") return "पुरुष";
+      if (code === "F") return "महिला";
+      return g ? String(g) : "—";
+    }
+
+    function togglePinVisibility() {
+      const inp = document.getElementById("loginPin");
+      if (!inp) return;
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
     function showToast(msg, type = "info") {
       const b = document.getElementById("toastBox");
       if (!b) return;
-      const isErr = type === "error" || /त्रुटि|विफल|गलत|नहीं मिला/.test(String(msg || ""));
-      const isOk = type === "success" || /हो गया|हो गई|सेव हो|प्रकाशित|अपडेट हो/.test(String(msg || ""));
-      b.className = "fixed top-4 right-4 z-[120] max-w-sm px-4 py-3 rounded-2xl text-white text-xs font-bold shadow-2xl border transition-all " +
-        (isErr ? "bg-rose-700 border-rose-400" : isOk ? "bg-emerald-700 border-emerald-400" : "bg-slate-900 border-amber-400/50");
+      const isErr = type === "error" || /त्रुटि|विफल|गलत|नहीं मिला|अनिवार्य/.test(String(msg || ""));
+      const isOk = type === "success" || /हो गया|हो गई|सेव हो|प्रकाशित|अपडेट हो|डाउनलोड/.test(String(msg || ""));
+      b.className = "fixed top-4 right-4 z-[130] max-w-sm px-4 py-3 rounded-2xl text-white text-xs font-bold shadow-2xl border backdrop-blur-md transition-all " +
+        (isErr ? "bg-rose-700/95 border-rose-400" : isOk ? "bg-emerald-700/95 border-emerald-400" : "bg-slate-900/95 border-amber-400/50");
       b.textContent = (isErr ? "⚠️ " : isOk ? "✅ " : "ℹ️ ") + msg;
       b.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
@@ -404,11 +906,10 @@
       if (bar) bar.classList.toggle("hidden", !active);
     }
 
-    // Phase 4: बटन डबल-सबमिट लॉक व लोडिंग स्टेट
     async function withButtonLock(btn, busyText, fn) {
       if (!btn) return fn();
       if (btn.disabled) return;
-      const oldText = btn.textContent;
+      const oldHtml = btn.innerHTML;
       btn.disabled = true;
       btn.classList.add("opacity-60", "cursor-not-allowed");
       btn.textContent = busyText;
@@ -417,7 +918,8 @@
       } finally {
         btn.disabled = false;
         btn.classList.remove("opacity-60", "cursor-not-allowed");
-        btn.textContent = oldText;
+        btn.innerHTML = oldHtml;
+        refreshIcons();
       }
     }
 
@@ -519,6 +1021,15 @@
       showToast("फ़ॉर्म साफ़ कर दिया गया।");
     }
 
+    function resetVoterFilters() {
+      ["voterBoothFilter", "voterTagFilter", "voterGenderFilter", "voterAgeFilter", "voterStatusFilter", "voterSearchInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      setVoterTagTab("");
+      showToast("सभी मतदाता फ़िल्टर रीसेट हो गए।");
+    }
+
     function runGlobalSearch() {
       const inp = document.getElementById("globalSearchInput");
       const q = (inp ? inp.value : "").trim();
@@ -531,6 +1042,11 @@
       showToast(`"${q}" के परिणाम मतदाता सूची में दिखाए जा रहे हैं।`);
     }
 
+    function jumpToTagFilter(tag) {
+      switchTab("voters");
+      setVoterTagTab(tag);
+    }
+
     window.addEventListener("beforeunload", (e) => {
       if (window.__hasUnsavedChanges) {
         e.preventDefault();
@@ -541,7 +1057,7 @@
     function openPrivacyModal() {
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">प्राइवेसी पॉलिसी</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
-        <p class="text-xs text-slate-600 leading-relaxed">यह पोर्टल केवल अधिकृत संगठन कार्यकर्ताओं के आंतरिक मतदाता संपर्क व प्रबंधन के लिए है। सभी डेटा सुरक्षित रूप से क्लाउड में संग्रहीत रहता है।</p>`;
+        <p class="text-xs text-slate-600 leading-relaxed">यह पोर्टल केवल अधिकृत संगठन कार्यकर्ताओं के आंतरिक मतदाता संपर्क व प्रबंधन के लिए है। सभी डेटा सुरक्षित रूप से क्लाउड में संग्रहीत रहता है और अनधिकृत व्यक्तियों के साथ साझा नहीं किया जाता।</p>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
 
@@ -549,16 +1065,16 @@
       document.getElementById("modalOverlay").classList.add("hidden");
     }
 
-    /* ---------------- LOGIN / LOGOUT (UNTOUCHED) ---------------- */
+    /* ---------------- LOGIN / LOGOUT ---------------- */
 
     async function doLogin() {
       const uid = document.getElementById("loginUserId").value.trim();
       const pin = document.getElementById("loginPin").value.trim();
-      if (!uid || !pin) { showToast("User ID और PIN दोनों लिखें।"); return; }
+      if (!uid || !pin) { showToast("User ID और PIN दोनों लिखें।", "error"); return; }
       const btn = document.getElementById("loginBtn");
       await withButtonLock(btn, "लॉगिन हो रहा है...", async () => {
         const res = await apiCall("login", { user_id: uid, pin });
-        if (!res || !res.ok) { showToast(res && res.error ? res.error : "लॉगिन विफल!"); return; }
+        if (!res || !res.ok) { showToast(res && res.error ? res.error : "लॉगिन विफल!", "error"); return; }
         currentUser = res.user;
         currentRole = String(currentUser.role || "BOOTH").toUpperCase();
         adminImpersonatorBackup = null;
@@ -572,12 +1088,26 @@
       adminImpersonatorBackup = null;
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function updateUserChrome() {
+      const nameStr = currentUser ? (currentUser.name || currentUser.user_id) : "—";
+      const roleStr = roleLabelHi(currentRole);
+      const subEl = document.getElementById("headerUserSubtitle");
+      if (subEl) subEl.textContent = `${roleStr} · ${currentUser.user_id}`;
+      const sbRole = document.getElementById("sidebarRoleBadge");
+      if (sbRole) sbRole.textContent = roleStr;
+      const sbName = document.getElementById("sidebarUserName");
+      if (sbName) sbName.textContent = nameStr;
+      const sbAv = document.getElementById("sidebarAvatar");
+      if (sbAv) sbAv.textContent = String(nameStr)[0] || "U";
     }
 
     async function enterApp() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
-      document.getElementById("headerUserSubtitle").textContent = `${roleLabelHi(currentRole)} · ${currentUser.user_id}`;
+      updateUserChrome();
 
       const isAdmin = currentRole === "ADMIN";
       document.getElementById("adminToolsPanel").classList.toggle("hidden", !isAdmin);
@@ -648,7 +1178,7 @@
         sheet_url: activeSheetUrl,
         booth_no: scope
       });
-      if (!res || !res.ok) { showToast(res && res.error ? res.error : "डेटा लोड त्रुटि!"); return; }
+      if (!res || !res.ok) { showToast(res && res.error ? res.error : "डेटा लोड त्रुटि!", "error"); return; }
       activeSheetUrl = res.sheet_url || activeSheetUrl;
       liveOrg = res.org || [];
       liveUsers = res.users || [];
@@ -668,7 +1198,8 @@
       populateVoterBoothFilter();
       renderVotersTab();
       renderProfile();
-      showToast("डेटा अपडेट हो गया!");
+      refreshIcons();
+      showToast("डेटा अपडेट हो गया!", "success");
     }
 
     /* ---------------- ROLE VISIBILITY HELPERS ---------------- */
@@ -733,6 +1264,15 @@
     /* ---------------- TABS ---------------- */
 
     function switchTab(tab) {
+      const titles = {
+        dashboard: "डैशबोर्ड ओवरव्यू",
+        org: "संगठन व बूथ मैपिंग",
+        voters: "मतदाता निर्देशिका",
+        profile: "प्रोफ़ाइल, पर्ची टेम्पलेट व गाइड"
+      };
+      const pt = document.getElementById("pageTitleBadge");
+      if (pt) pt.textContent = titles[tab] || "डैशबोर्ड";
+
       ["dashboard", "org", "voters", "profile"].forEach(t => {
         const sec = document.getElementById("tab-" + t);
         if (sec) sec.classList.toggle("hidden", t !== tab);
@@ -740,16 +1280,17 @@
       document.querySelectorAll(".nav-btn").forEach(b => {
         const active = b.getAttribute("data-tab") === tab;
         b.className = active
-          ? "nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 shadow text-left"
-          : "nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-white/80 hover:bg-white/10 text-left";
+          ? "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 text-left"
+          : "nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white text-left transition";
       });
       document.querySelectorAll(".mnav-btn").forEach(b => {
         const active = b.getAttribute("data-tab") === tab;
         b.className = active
-          ? "mnav-btn flex flex-col items-center text-[10px] font-black text-amber-400"
-          : "mnav-btn flex flex-col items-center text-[10px] font-bold text-white/70";
+          ? "mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-black text-amber-400"
+          : "mnav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-400";
       });
       if (tab === "profile") renderProfile();
+      refreshIcons();
     }
 
     /* ---------------- RENDER NOTICES ---------------- */
@@ -773,24 +1314,24 @@
       const pending = Math.max(0, total - done);
       const pct = total ? ((done / total) * 100).toFixed(1) : "0.0";
 
-      document.getElementById("kpiBooths").textContent = vOrg.length;
-      document.getElementById("kpiVoters").textContent = total;
-      document.getElementById("kpiDone").textContent = done;
-      document.getElementById("kpiPending").textContent = pending;
-      document.getElementById("kpiPctText").textContent = pct + "%";
+      document.getElementById("kpiBooths").textContent = vOrg.length.toLocaleString("en-IN");
+      document.getElementById("kpiVoters").textContent = total.toLocaleString("en-IN");
+      document.getElementById("kpiDone").textContent = done.toLocaleString("en-IN");
+      document.getElementById("kpiPending").textContent = pending.toLocaleString("en-IN");
+      document.getElementById("kpiPctText").textContent = pct + "% पूर्ण";
       document.getElementById("kpiPctBar").style.width = pct + "%";
 
       if (useFastStats) {
-        document.getElementById("tagSupCount").textContent = liveStats.supporter || 0;
-        document.getElementById("tagNeuCount").textContent = liveStats.neutral || 0;
-        document.getElementById("tagOppCount").textContent = liveStats.oppose || 0;
-        document.getElementById("tagMigCount").textContent = liveStats.migrant || 0;
+        document.getElementById("tagSupCount").textContent = (liveStats.supporter || 0).toLocaleString("en-IN");
+        document.getElementById("tagNeuCount").textContent = (liveStats.neutral || 0).toLocaleString("en-IN");
+        document.getElementById("tagOppCount").textContent = (liveStats.oppose || 0).toLocaleString("en-IN");
+        document.getElementById("tagMigCount").textContent = (liveStats.migrant || 0).toLocaleString("en-IN");
       } else {
         const vv = getVisibleVoters();
-        document.getElementById("tagSupCount").textContent = vv.filter(v => v.support_tag === "समर्थक").length;
-        document.getElementById("tagNeuCount").textContent = vv.filter(v => v.support_tag === "तटस्थ").length;
-        document.getElementById("tagOppCount").textContent = vv.filter(v => v.support_tag === "विरोधी").length;
-        document.getElementById("tagMigCount").textContent = vv.filter(v => v.support_tag === "प्रवासी").length;
+        document.getElementById("tagSupCount").textContent = vv.filter(v => v.support_tag === "समर्थक").length.toLocaleString("en-IN");
+        document.getElementById("tagNeuCount").textContent = vv.filter(v => v.support_tag === "तटस्थ").length.toLocaleString("en-IN");
+        document.getElementById("tagOppCount").textContent = vv.filter(v => v.support_tag === "विरोधी").length.toLocaleString("en-IN");
+        document.getElementById("tagMigCount").textContent = vv.filter(v => v.support_tag === "प्रवासी").length.toLocaleString("en-IN");
       }
 
       const headBox = document.getElementById("assemblyHeadsBox");
@@ -800,12 +1341,12 @@
           headBox.classList.remove("hidden");
           headBox.innerHTML = `<div class="text-[11px] font-black text-amber-700">विधानसभा प्रभारी (${heads.length})</div>` +
             heads.map(h => `
-              <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <div class="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/60 border border-amber-200 p-3 flex items-center justify-between gap-2 text-xs">
                 <div class="min-w-0">
-                  <div class="font-black text-slate-900 truncate">${esc(h.head_name || h.assembly_name)} (${esc(h.assembly_name)})</div>
-                  <div class="text-slate-600">ID: ${esc(h.access_id)} · 📞 ${esc(h.head_phone || "—")}</div>
+                  <div class="font-black text-slate-900 truncate">${esc(h.head_name || h.assembly_name)} <span class="text-amber-700">(${esc(h.assembly_name)})</span></div>
+                  <div class="text-[11px] text-slate-600 font-semibold">ID: ${esc(h.access_id)} · 📞 ${esc(h.head_phone || "—")}</div>
                 </div>
-                ${h.head_phone ? `<a href="tel:${esc(h.head_phone)}" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white font-black shrink-0">📞 कॉल</a>` : ""}
+                ${h.head_phone ? `<a href="tel:${esc(h.head_phone)}" class="px-3 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-black shrink-0 shadow-sm">📞 कॉल</a>` : ""}
               </div>`).join("");
         } else headBox.classList.add("hidden");
       } else headBox.classList.add("hidden");
@@ -814,26 +1355,38 @@
       document.getElementById("teamCountBadge").textContent = `${team.length} सदस्य`;
       const el = document.getElementById("teamList");
       if (!team.length) {
-        el.innerHTML = `<div class="col-span-full text-xs text-slate-500 font-bold py-4 text-center">अभी कोई अधीनस्थ सदस्य नहीं जुड़ा है।</div>`;
+        el.innerHTML = `<div class="col-span-full text-xs text-slate-500 font-bold py-8 text-center sub-surface rounded-2xl border border-dashed border-slate-300 bg-slate-50">अभी कोई अधीनस्थ सदस्य नहीं जुड़ा है।</div>`;
         return;
       }
       const canImp = (currentRole === "ADMIN" || !!adminImpersonatorBackup);
       el.innerHTML = team.map(u => {
         const uid = String(u.user_id || "");
         const ph = String(u.phone || "").replace(/\D/g, "");
+        const isInactive = String(u.status || "ACTIVE").toUpperCase() === "INACTIVE";
+        const initial = String(u.name || uid || "U")[0].toUpperCase();
         return `
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="sub-surface rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5 hover:border-blue-300 transition">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-black text-slate-900 truncate">${esc(u.name || uid)}</div>
-              <div class="text-[10px] font-bold text-blue-900">${esc(roleLabelHi(u.role))} · ${esc(uid)}</div>
-              <div class="text-[10px] text-slate-600">📞 ${esc(u.phone || "—")} · बूथ: <strong>${esc(u.booth_no || u.assigned_scope || "सभी")}</strong></div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-blue-900 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">${esc(initial)}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-900 truncate flex items-center gap-1.5">
+                  <span class="truncate">${esc(u.name || uid)}</span>
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isInactive ? 'bg-rose-500' : 'bg-emerald-500'}" title="${isInactive ? 'INACTIVE' : 'ACTIVE'}"></span>
+                </div>
+                <div class="text-[10px] font-bold text-blue-800">${esc(roleLabelHi(u.role))} · ${esc(uid)}</div>
+              </div>
             </div>
-            ${canImp ? `<button onclick="impersonateUser('${esc(uid)}')" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">👁️ व्यू</button>` : ""}
+            ${canImp ? `<button onclick="impersonateUser('${esc(uid)}')" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black shrink-0 shadow-sm">👁️ व्यू</button>` : ""}
           </div>
-          <div class="flex gap-1.5 pt-1 border-t border-slate-200">
-            ${ph.length >= 10 ? `<a href="tel:${esc(ph)}" class="flex-1 py-1 rounded-lg bg-blue-900 text-white text-[10px] font-black text-center">📞 कॉल</a>` : ""}
-            <button onclick="openEditUserModal('${esc(uid)}')" class="flex-1 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-black">PIN/Status</button>
+          <div class="text-[11px] text-slate-600 font-semibold flex flex-wrap gap-x-3 gap-y-0.5">
+            <span>📞 ${esc(u.phone || "—")}</span>
+            <span>बूथ: <strong class="text-slate-800">${esc(u.booth_no || u.assigned_scope || "सभी")}</strong></span>
+            ${(u.start_sr_no && u.end_sr_no) ? `<span class="text-emerald-700 font-bold">रेंज: ${esc(u.start_sr_no)}–${esc(u.end_sr_no)}</span>` : ""}
+          </div>
+          <div class="flex gap-1.5 pt-2 border-t border-slate-200/80">
+            ${ph.length >= 10 ? `<a href="tel:${esc(ph)}" class="flex-1 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-black text-center">📞 कॉल</a>` : ""}
+            <button onclick="openEditUserModal('${esc(uid)}')" class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-black">PIN / Status</button>
           </div>
         </div>`;
       }).join("");
@@ -847,7 +1400,7 @@
       currentRole = String(target.role || "BOOTH").toUpperCase();
       document.getElementById("impersonateBanner").classList.remove("hidden");
       document.getElementById("impersonateText").textContent = `व्यू मोड: ${target.name || uid} (${roleLabelHi(currentRole)})`;
-      document.getElementById("headerUserSubtitle").textContent = `${roleLabelHi(currentRole)} · ${uid}`;
+      updateUserChrome();
       populateRoleDropdown();
       document.getElementById("teamSectionWrapper").classList.toggle("hidden", currentRole === "PANNA");
       renderDashboard();
@@ -855,6 +1408,7 @@
       populateVoterBoothFilter();
       renderVotersTab();
       renderProfile();
+      refreshIcons();
     }
 
     function exitImpersonate() {
@@ -863,7 +1417,7 @@
       currentRole = adminImpersonatorBackup.role;
       adminImpersonatorBackup = null;
       document.getElementById("impersonateBanner").classList.add("hidden");
-      document.getElementById("headerUserSubtitle").textContent = `${roleLabelHi(currentRole)} · ${currentUser.user_id}`;
+      updateUserChrome();
       populateRoleDropdown();
       document.getElementById("teamSectionWrapper").classList.toggle("hidden", currentRole === "PANNA");
       renderDashboard();
@@ -871,6 +1425,7 @@
       populateVoterBoothFilter();
       renderVotersTab();
       renderProfile();
+      refreshIcons();
     }
 
     /* ---------------- ORG & BOOTHS ---------------- */
@@ -881,7 +1436,7 @@
       if (q) list = list.filter(o => JSON.stringify(o).toLowerCase().includes(q));
       const grid = document.getElementById("boothsGrid");
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs font-bold text-slate-500">कोई बूथ नहीं मिला।</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs font-bold text-slate-500 sub-surface rounded-2xl border border-dashed border-slate-300">कोई बूथ नहीं मिला।</div>`;
         return;
       }
       grid.innerHTML = list.map(o => {
@@ -893,19 +1448,23 @@
           ? liveStats.booth_families[String(bn)]
           : 0;
         return `
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 shadow-sm">
+        <div class="sub-surface card-hover rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <div class="text-sm font-black text-slate-900">बूथ ${esc(o.booth_no || bn)}</div>
-              <div class="text-[11px] font-bold text-slate-600">${esc(o.booth_name || "")}</div>
-              <div class="text-[10px] font-semibold text-slate-500 mt-0.5">ब्लॉक: ${esc(o.block_name || "—")} · पंचायत: ${esc(o.gram_panchayat || "—")} · परिवार: ${fCount}</div>
+              <div class="text-[11px] font-bold text-slate-600 truncate">${esc(o.booth_name || "मतदान केंद्र")}</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 text-[10px] font-black shrink-0">${vCount} वोटर</span>
+            <span class="px-2.5 py-1 rounded-full bg-blue-900 text-amber-300 text-[10px] font-black shrink-0">${vCount} वोटर</span>
           </div>
-          <div class="flex gap-1.5 pt-1">
-            <button onclick="openBoothPdf('${bn}')" class="flex-1 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black">🖨 पर्ची PDF</button>
-            <button onclick="shareBoothWaReport('${bn}', ${vCount}, ${fCount})" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black">💬 WA रिपोर्ट</button>
-            <button onclick="viewBoothVoters('${bn}')" class="flex-1 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black">👁️ बूथ देखें</button>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">ब्लॉक: ${esc(o.block_name || "—")}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">पंचायत: ${esc(o.gram_panchayat || "—")}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">परिवार: ${fCount}</span>
+          </div>
+          <div class="flex gap-1.5 pt-2 border-t border-slate-200/80">
+            <button onclick="openBoothPdf('${bn}')" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black">🖨 पर्ची PDF</button>
+            <button onclick="shareBoothWaReport('${bn}', ${vCount}, ${fCount})" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black">💬 WA रिपोर्ट</button>
+            <button onclick="viewBoothVoters('${bn}')" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black">👁️ देखें</button>
           </div>
         </div>`;
       }).join("");
@@ -922,7 +1481,22 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
     }
 
-    /* ---------------- VOTERS TAB (LOAD MORE PAGINATION) ---------------- */
+    /* ---------------- VOTERS TAB (GENDER, AGE, STATUS & EXTENDED EDIT) ---------------- */
+
+    function setVoterViewMode(mode) {
+      voterViewMode = mode;
+      const bc = document.getElementById("btnViewCards");
+      const bt = document.getElementById("btnViewTable");
+      if (bc && bt) {
+        bc.className = mode === "cards"
+          ? "px-3 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-black flex items-center gap-1"
+          : "px-3 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-black flex items-center gap-1";
+        bt.className = mode === "table"
+          ? "px-3 py-2.5 rounded-xl bg-blue-900 text-white text-xs font-black flex items-center gap-1"
+          : "px-3 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-black flex items-center gap-1";
+      }
+      renderVotersTab();
+    }
 
     function populateVoterBoothFilter() {
       const sel = document.getElementById("voterBoothFilter");
@@ -943,16 +1517,16 @@
       document.querySelectorAll(".vtab-btn").forEach(btn => {
         const isActive = btn.getAttribute("data-vtab") === tag;
         if (isActive) {
-          btn.className = "vtab-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow";
+          btn.className = "vtab-btn px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-black shadow";
         } else {
           const t = btn.getAttribute("data-vtab");
           const colorMap = {
             "समर्थक": "bg-emerald-50 text-emerald-800 border border-emerald-200",
             "तटस्थ": "bg-blue-50 text-blue-800 border border-blue-200",
-            "विरोधी": "bg-red-50 text-red-800 border border-red-200",
+            "विरोधी": "bg-rose-50 text-rose-800 border border-rose-200",
             "प्रवासी": "bg-purple-50 text-purple-800 border border-purple-200"
           };
-          btn.className = `vtab-btn px-3 py-1.5 rounded-xl ${colorMap[t] || "bg-slate-100 text-slate-800 border border-slate-200"} text-[11px] font-black`;
+          btn.className = `vtab-btn px-3.5 py-1.5 rounded-xl ${colorMap[t] || "bg-slate-100 text-slate-800 border border-slate-200"} text-[11px] font-black`;
         }
       });
       renderVotersTab();
@@ -985,62 +1559,142 @@
       renderVotersTab();
     }
 
-    function renderVotersTab() {
+    function getFilteredVotersList() {
       const bFilter = document.getElementById("voterBoothFilter").value;
       const tFilter = document.getElementById("voterTagFilter").value;
+      const gFilter = document.getElementById("voterGenderFilter").value;
+      const aFilter = document.getElementById("voterAgeFilter").value;
+      const sFilter = document.getElementById("voterStatusFilter").value;
       const q = (document.getElementById("voterSearchInput").value || "").trim().toLowerCase();
+
       let list = getVisibleVoters();
       if (bFilter) list = list.filter(v => String(extractBoothNumber(v.booth_no || v.booth)) === String(bFilter));
       if (tFilter) list = list.filter(v => String(v.support_tag || "") === tFilter);
+      if (gFilter) list = list.filter(v => normalizeGenderCode(v.gender) === gFilter);
+      if (aFilter) {
+        list = list.filter(v => {
+          const age = parseInt(String(v.age || "").replace(/\D/g, ""), 10);
+          if (isNaN(age)) return false;
+          if (aFilter === "18-25") return age >= 18 && age <= 25;
+          if (aFilter === "26-40") return age >= 26 && age <= 40;
+          if (aFilter === "41-60") return age >= 41 && age <= 60;
+          if (aFilter === "60+") return age > 60;
+          return true;
+        });
+      }
+      if (sFilter === "HAS_MOBILE") list = list.filter(v => String(v.mobile || "").replace(/\D/g, "").length >= 10);
+      if (sFilter === "NO_MOBILE") list = list.filter(v => String(v.mobile || "").replace(/\D/g, "").length < 10);
+      if (sFilter === "VOTED_YES") list = list.filter(v => String(v.voted || "").trim().toUpperCase() === "YES");
       if (q) list = list.filter(v => JSON.stringify(v).toLowerCase().includes(q));
+      return list;
+    }
 
+    function renderVotersTab() {
+      const list = getFilteredVotersList();
       const showing = Math.min(list.length, voterDisplayLimit);
-      document.getElementById("voterSummaryLine").textContent = `${showing} / ${list.length} मतदाता दिख रहे हैं`;
+      document.getElementById("voterSummaryLine").textContent = `${showing.toLocaleString("en-IN")} / ${list.length.toLocaleString("en-IN")} मतदाता दिख रहे हैं`;
       const loadMoreBox = document.getElementById("voterLoadMoreBox");
       if (loadMoreBox) loadMoreBox.classList.toggle("hidden", list.length <= voterDisplayLimit);
 
       const grid = document.getElementById("votersCardsGrid");
       if (!grid) return;
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs font-bold text-slate-500">कोई मतदाता नहीं मिला।</div>`;
+        grid.className = "grid grid-cols-1";
+        grid.innerHTML = `<div class="text-center py-10 text-xs font-bold text-slate-500 sub-surface rounded-2xl border border-dashed border-slate-300">इस फ़िल्टर में कोई मतदाता नहीं मिला।</div>`;
         return;
       }
 
       const tagColorMap = {
         "समर्थक": "bg-emerald-100 text-emerald-800 border-emerald-200",
         "तटस्थ": "bg-blue-100 text-blue-800 border-blue-200",
-        "विरोधी": "bg-red-100 text-red-800 border-red-200",
+        "विरोधी": "bg-rose-100 text-rose-800 border-rose-200",
         "प्रवासी": "bg-purple-100 text-purple-800 border-purple-200"
       };
 
-      grid.innerHTML = list.slice(0, voterDisplayLimit).map(v => {
+      const sliced = list.slice(0, voterDisplayLimit);
+
+      if (voterViewMode === "table") {
+        grid.className = "overflow-x-auto rounded-2xl border border-slate-200";
+        grid.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="voter-table-head bg-slate-100 text-slate-700 font-black">
+            <tr>
+              <th class="p-3">बूथ / क्र.</th>
+              <th class="p-3">मतदाता व पिता/पति</th>
+              <th class="p-3">उम्र / लिंग</th>
+              <th class="p-3">EPIC / मकान</th>
+              <th class="p-3">मोबाइल / टैग</th>
+              <th class="p-3 text-right">कार्य</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200/80">
+            ${sliced.map(v => {
+              const bn = extractBoothNumber(v.booth_no || v.booth) || "";
+              const sr = v.sr_no || "";
+              const tag = v.support_tag || "";
+              const tagCls = tagColorMap[tag] || "bg-slate-100 text-slate-600 border-slate-200";
+              const isVoted = String(v.voted || "").trim().toUpperCase() === "YES";
+              return `
+              <tr class="voter-table-row hover:bg-slate-50 transition">
+                <td class="p-3 font-black text-blue-900 whitespace-nowrap">बूथ ${bn} · #${esc(sr)}</td>
+                <td class="p-3">
+                  <div class="font-black text-slate-900">${esc(v.name || "—")} ${isVoted ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px]">✓ मतदान</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-500">${esc(v.relative_name || "—")}</div>
+                </td>
+                <td class="p-3 text-[11px] font-bold whitespace-nowrap">${esc(v.age || "—")} वर्ष · ${esc(genderLabelHi(v.gender))}</td>
+                <td class="p-3 text-[11px] font-semibold"><div>${esc(v.epic_no || "—")}</div><div class="text-[10px] text-slate-500">मकान: ${esc(v.house_no || "—")}</div></td>
+                <td class="p-3"><div class="font-bold">${esc(v.mobile || "—")}</div><span class="inline-block mt-0.5 px-2 py-0.5 rounded-full border text-[10px] font-black ${tagCls}">${esc(tag || "बाकी")}</span></td>
+                <td class="p-3 text-right whitespace-nowrap space-x-1">
+                  <button onclick="openEditVoterModal('${bn}','${esc(sr)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-900 text-white text-[10px] font-black">✏️</button>
+                  <button onclick="sendSingleVoterWa('${bn}','${esc(sr)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">💬</button>
+                  <button onclick="printSingleVoterPdf('${bn}','${esc(sr)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[10px] font-black">🖨</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+        return;
+      }
+
+      grid.className = "grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5";
+      grid.innerHTML = sliced.map(v => {
         const bn = extractBoothNumber(v.booth_no || v.booth) || "";
         const sr = v.sr_no || "";
         const tag = v.support_tag || "";
         const tagCls = tagColorMap[tag] || "bg-slate-100 text-slate-600 border-slate-200";
+        const mobClean = String(v.mobile || "").replace(/\D/g, "");
+        const isVoted = String(v.voted || "").trim().toUpperCase() === "YES";
         return `
-        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2">
+        <div class="sub-surface card-hover rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-sm font-black text-slate-900 truncate">${esc(v.name || "—")}</div>
-              <div class="text-[11px] font-semibold text-slate-600 truncate">पिता/पति: ${esc(v.relative_name || "—")}</div>
+              <div class="text-sm font-black text-slate-900 truncate flex items-center gap-1.5">
+                <span class="truncate">${esc(v.name || "—")}</span>
+                ${isVoted ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-black shrink-0">✓ मतदान</span>` : ""}
+              </div>
+              <div class="text-[11px] font-semibold text-slate-500 truncate">पिता/पति: ${esc(v.relative_name || "—")}</div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-[10px] font-black shrink-0">बूथ ${bn} · #${esc(sr)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-blue-900 text-amber-300 text-[10px] font-black shrink-0">बूथ ${bn} · #${esc(sr)}</span>
           </div>
-          <div class="grid grid-cols-2 gap-1 text-[10px] text-slate-600 font-semibold">
-            <div>EPIC: <strong class="text-slate-800">${esc(v.epic_no || "—")}</strong></div>
-            <div>मकान: <strong class="text-slate-800">${esc(v.house_no || "—")}</strong></div>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-600 font-semibold bg-slate-50/80 rounded-xl p-2 border border-slate-100">
+            <div>उम्र/लिंग: <strong class="text-slate-900">${esc(v.age || "—")} / ${esc(genderLabelHi(v.gender))}</strong></div>
+            <div>मकान: <strong class="text-slate-900">${esc(v.house_no || "—")}</strong></div>
+            <div>EPIC: <strong class="text-slate-900">${esc(v.epic_no || "—")}</strong></div>
+            <div>जाति: <strong class="text-slate-900">${esc(v.caste || "—")}</strong></div>
             <div>ब्लॉक: ${esc(v.block_name || "—")}</div>
             <div>पंचायत: ${esc(v.gram_panchayat || "—")}</div>
           </div>
-          <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-            <span class="font-bold text-slate-700">📞 ${esc(v.mobile || "नंबर नहीं")}</span>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-black ${tagCls}">${esc(tag || "टैग बाकी")}</span>
+          ${v.remarks ? `<div class="text-[10px] font-semibold text-amber-800 bg-amber-50/70 border border-amber-200/70 rounded-lg px-2.5 py-1 truncate">📝 ${esc(v.remarks)}</div>` : ""}
+          <div class="flex items-center justify-between text-[11px] pt-1">
+            ${mobClean.length >= 10
+              ? `<a href="tel:${esc(mobClean)}" class="font-extrabold text-blue-800 hover:underline">📞 ${esc(v.mobile)}</a>`
+              : `<span class="font-bold text-slate-400">📞 नंबर नहीं</span>`}
+            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-black ${tagCls}">${esc(tag || "टैग बाकी")}</span>
           </div>
-          <div class="flex gap-1.5 pt-1">
-            <button onclick="openEditVoterModal('${bn}','${esc(sr)}')" class="flex-1 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-black">✏️ एडिट</button>
-            <button onclick="sendSingleVoterWa('${bn}','${esc(sr)}')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black">💬 WA पर्ची</button>
-            <button onclick="printSingleVoterPdf('${bn}','${esc(sr)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black">🖨</button>
+          <div class="flex gap-1.5 pt-2 border-t border-slate-100">
+            <button onclick="openEditVoterModal('${bn}','${esc(sr)}')" class="flex-1 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-black">✏️ एडिट</button>
+            <button onclick="sendSingleVoterWa('${bn}','${esc(sr)}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black">💬 WA पर्ची</button>
+            <button onclick="printSingleVoterPdf('${bn}','${esc(sr)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black">🖨</button>
           </div>
         </div>`;
       }).join("");
@@ -1049,23 +1703,73 @@
     function openEditVoterModal(bn, sr) {
       const v = liveVoters.find(x => String(extractBoothNumber(x.booth_no || x.booth)) === String(bn) && String(x.sr_no) === String(sr));
       if (!v) return;
+      const gCode = normalizeGenderCode(v.gender);
+      const isVoted = String(v.voted || "").trim().toUpperCase() === "YES";
       document.getElementById("modalContent").innerHTML = `
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-black">✏️ मतदाता अपडेट (${esc(v.name)})</div>
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div class="text-sm font-black">✏️ मतदाता अपडेट (${esc(v.name)})</div>
+            <div class="text-[11px] font-bold text-slate-500">बूथ ${bn} · क्र.सं. #${esc(sr)} · EPIC: ${esc(v.epic_no || "—")}</div>
+          </div>
           <button onclick="closeModal()" class="text-lg font-black">✕</button>
         </div>
-        <div class="space-y-2.5">
-          <input id="evMobile" type="text" value="${esc(v.mobile || "")}" placeholder="मोबाइल नंबर (10 अंक)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="evCaste" type="text" value="${esc(v.caste || "")}" placeholder="जाति" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
-          <select id="evTag" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
-            <option value="">टैग चुनें</option>
-            <option value="समर्थक" ${v.support_tag === "समर्थक" ? "selected" : ""}>समर्थक</option>
-            <option value="तटस्थ" ${v.support_tag === "तटस्थ" ? "selected" : ""}>तटस्थ</option>
-            <option value="विरोधी" ${v.support_tag === "विरोधी" ? "selected" : ""}>विरोधी</option>
-            <option value="प्रवासी" ${v.support_tag === "प्रवासी" ? "selected" : ""}>प्रवासी</option>
-          </select>
-          <button onclick="saveVoterUpdate(this, '${bn}','${esc(sr)}')" class="w-full py-3 rounded-xl bg-blue-900 text-white text-xs font-black shadow">शीट में सेव करें</button>
-        </div>`;
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[10px] font-black text-slate-600 mb-1">मोबाइल नंबर (10 अंक)</label>
+            <input id="evMobile" type="text" value="${esc(v.mobile || "")}" placeholder="98290XXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[10px] font-black text-slate-600 mb-1">सपोर्ट टैग</label>
+            <select id="evTag" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+              <option value="">टैग चुनें</option>
+              <option value="समर्थक" ${v.support_tag === "समर्थक" ? "selected" : ""}>समर्थक</option>
+              <option value="तटस्थ" ${v.support_tag === "तटस्थ" ? "selected" : ""}>तटस्थ</option>
+              <option value="विरोधी" ${v.support_tag === "विरोधी" ? "selected" : ""}>विरोधी</option>
+              <option value="प्रवासी" ${v.support_tag === "प्रवासी" ? "selected" : ""}>प्रवासी</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">जाति</label>
+            <input id="evCaste" type="text" value="${esc(v.caste || "")}" placeholder="जाति दर्ज करें" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">मतदान स्थिति (Voted)</label>
+            <select id="evVoted" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+              <option value="NO" ${!isVoted ? "selected" : ""}>बाकी (NO)</option>
+              <option value="YES" ${isVoted ? "selected" : ""}>✅ मतदान पूर्ण (YES)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">उम्र (Age)</label>
+            <input id="evAge" type="number" value="${esc(v.age || "")}" placeholder="उम्र" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">लिंग (Gender)</label>
+            <select id="evGender" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+              <option value="">चुनें</option>
+              <option value="पुरुष" ${gCode === "M" ? "selected" : ""}>पुरुष (M)</option>
+              <option value="महिला" ${gCode === "F" ? "selected" : ""}>महिला (F)</option>
+              <option value="अन्य" ${gCode === "O" ? "selected" : ""}>अन्य</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">मकान नंबर</label>
+            <input id="evHouse" type="text" value="${esc(v.house_no || "")}" placeholder="मकान नं." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-600 mb-1">ब्लॉक</label>
+            <input id="evBlock" type="text" value="${esc(v.block_name || "")}" placeholder="ब्लॉक" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-black text-slate-600 mb-1">ग्राम पंचायत / वार्ड</label>
+            <input id="evPanchayat" type="text" value="${esc(v.gram_panchayat || "")}" placeholder="ग्राम पंचायत" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-black text-slate-600 mb-1">विशेष टिप्पणी / नोट्स (Remarks)</label>
+            <textarea id="evRemarks" rows="2" placeholder="जैसे: शहर से बाहर हैं / प्रभावशाली कार्यकर्ता / संपर्क हुआ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">${esc(v.remarks || "")}</textarea>
+          </div>
+        </div>
+        <button onclick="saveVoterUpdate(this, '${bn}','${esc(sr)}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-800 hover:to-indigo-800 text-white text-xs font-black shadow">शीट में सेव करें</button>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
 
@@ -1073,31 +1777,66 @@
       const mobile = document.getElementById("evMobile").value.trim();
       const digits = mobile.replace(/\D/g, "");
       if (mobile && digits.length < 10) {
-        showToast("कृपया कम से कम 10 अंकों का सही मोबाइल नंबर दर्ज करें।");
+        showToast("कृपया कम से कम 10 अंकों का सही मोबाइल नंबर दर्ज करें।", "error");
         return;
       }
-      const caste = document.getElementById("evCaste").value.trim();
-      const support_tag = document.getElementById("evTag").value;
+      const payload = {
+        access_id: activeAssemblyId,
+        sheet_url: activeSheetUrl,
+        booth_no: bn,
+        sr_no: sr,
+        mobile: digits || mobile,
+        caste: document.getElementById("evCaste").value.trim(),
+        support_tag: document.getElementById("evTag").value,
+        age: document.getElementById("evAge").value.trim(),
+        gender: document.getElementById("evGender").value,
+        house_no: document.getElementById("evHouse").value.trim(),
+        block_name: document.getElementById("evBlock").value.trim(),
+        gram_panchayat: document.getElementById("evPanchayat").value.trim(),
+        voted: document.getElementById("evVoted").value,
+        remarks: document.getElementById("evRemarks").value.trim()
+      };
       await withButtonLock(btn, "सेव हो रहा है...", async () => {
-        const res = await apiCall("update_voter", {
-          access_id: activeAssemblyId,
-          sheet_url: activeSheetUrl,
-          booth_no: bn,
-          sr_no: sr,
-          mobile: digits || mobile,
-          caste, support_tag
-        });
-        if (!res || !res.ok) { showToast(res && res.error ? res.error : "सेव विफल!"); return; }
+        const res = await apiCall("update_voter", payload);
+        if (!res || !res.ok) { showToast(res && res.error ? res.error : "सेव विफल!", "error"); return; }
         const v = liveVoters.find(x => String(extractBoothNumber(x.booth_no || x.booth)) === String(bn) && String(x.sr_no) === String(sr));
-        if (v) { v.mobile = digits || mobile; v.caste = caste; v.support_tag = support_tag; }
+        if (v) {
+          v.mobile = payload.mobile;
+          v.caste = payload.caste;
+          v.support_tag = payload.support_tag;
+          v.age = payload.age;
+          v.gender = payload.gender;
+          v.house_no = payload.house_no;
+          v.block_name = payload.block_name;
+          v.gram_panchayat = payload.gram_panchayat;
+          v.voted = payload.voted;
+          v.remarks = payload.remarks;
+        }
         closeModal();
         renderVotersTab();
         renderDashboard();
-        showToast("मतदाता जानकारी सेव हो गई!");
+        showToast("मतदाता जानकारी शीट में सेव हो गई!", "success");
       });
     }
 
-    /* ---------------- PROFILE & CANDIDATE SETTINGS ---------------- */
+    /* ---------------- PROFILE & VISUAL SLIP TEMPLATES ---------------- */
+
+    function pickSlipTemplate(tpl) {
+      const sel = document.getElementById("setTemplate");
+      if (sel) sel.value = tpl;
+      highlightSelectedTemplate(tpl);
+    }
+
+    function highlightSelectedTemplate(tpl) {
+      document.querySelectorAll(".tpl-card").forEach(c => {
+        const active = c.getAttribute("data-tpl") === tpl;
+        c.classList.toggle("border-blue-700", active);
+        c.classList.toggle("ring-2", active);
+        c.classList.toggle("ring-blue-500/30", active);
+        c.classList.toggle("bg-blue-50/40", active);
+        c.classList.toggle("border-slate-200", !active);
+      });
+    }
 
     function renderProfile() {
       if (!currentUser) return;
@@ -1108,24 +1847,24 @@
 
       document.getElementById("profileHeroCard").innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center">${esc((currentUser.name || "U")[0])}</div>
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg">${esc((currentUser.name || "U")[0])}</div>
             <div>
-              <div class="text-base font-black">${esc(currentUser.name || currentUser.user_id)}</div>
+              <div class="text-lg font-black">${esc(currentUser.name || currentUser.user_id)}</div>
               <div class="text-xs font-bold text-amber-300">${esc(roleLabelHi(currentRole))} · ${esc(currentUser.user_id)}</div>
             </div>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-black">● ACTIVE</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-black">● ACTIVE आईडी</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-          <div class="rounded-xl bg-white/10 p-2.5"><div class="text-white/60">विधानसभा</div><div class="font-black">${esc(activeAssemblyName || "—")}</div></div>
-          <div class="rounded-xl bg-white/10 p-2.5"><div class="text-white/60">मोबाइल</div><div class="font-black">${esc(currentUser.phone || "—")}</div></div>
-          <div class="rounded-xl bg-white/10 p-2.5"><div class="text-white/60">असाइन बूथ</div><div class="font-black">${esc(currentUser.booth_no || currentUser.assigned_scope || "सभी")}</div></div>
-          <div class="rounded-xl bg-white/10 p-2.5"><div class="text-white/60">वोटर रेंज</div><div class="font-black">${(currentUser.start_sr_no && currentUser.end_sr_no) ? `${esc(currentUser.start_sr_no)}–${esc(currentUser.end_sr_no)}` : "सभी"}</div></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><div class="text-[10px] text-slate-300">विधानसभा</div><div class="font-black mt-0.5">${esc(activeAssemblyName || "—")}</div></div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><div class="text-[10px] text-slate-300">मोबाइल</div><div class="font-black mt-0.5">${esc(currentUser.phone || "—")}</div></div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><div class="text-[10px] text-slate-300">असाइन बूथ</div><div class="font-black mt-0.5">${esc(currentUser.booth_no || currentUser.assigned_scope || "सभी")}</div></div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3"><div class="text-[10px] text-slate-300">वोटर रेंज</div><div class="font-black mt-0.5">${(currentUser.start_sr_no && currentUser.end_sr_no) ? `${esc(currentUser.start_sr_no)}–${esc(currentUser.end_sr_no)}` : "सभी"}</div></div>
         </div>
-        <div class="space-y-1">
-          <div class="flex justify-between text-[11px] font-black"><span>मोबाइल अपडेट प्रगति</span><span>${done} / ${total} (${pct}%)</span></div>
-          <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-black"><span>मोबाइल अपडेट प्रगति</span><span class="text-amber-300">${done} / ${total} (${pct}%)</span></div>
+          <div class="w-full h-3 rounded-full bg-white/15 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width:${pct}%"></div></div>
         </div>`;
 
       const canCand = ["ADMIN", "ASSEMBLY"].includes(currentRole);
@@ -1136,7 +1875,13 @@
         document.getElementById("setSlogan").value = liveSettings.slogan || "";
         document.getElementById("setDate").value = liveSettings.election_date || "";
         document.getElementById("setTime").value = liveSettings.election_time || "";
-        document.getElementById("setTemplate").value = liveSettings.slip_template || "classic";
+        const tpl = liveSettings.slip_template || "classic";
+        document.getElementById("setTemplate").value = tpl;
+        highlightSelectedTemplate(tpl);
+        const pImg = document.getElementById("previewCandPhoto");
+        if (pImg && liveSettings.photo_url) pImg.src = liveSettings.photo_url;
+        const sImg = document.getElementById("previewCandSymbol");
+        if (sImg && liveSettings.symbol_url) sImg.src = liveSettings.symbol_url;
       }
     }
 
@@ -1153,9 +1898,16 @@
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const b64 = canvas.toDataURL("image/jpeg", 0.7);
-          if (type === "photo") liveSettings.photo_url = b64;
-          else liveSettings.symbol_url = b64;
+          const b64 = canvas.toDataURL("image/jpeg", 0.72);
+          if (type === "photo") {
+            liveSettings.photo_url = b64;
+            const p = document.getElementById("previewCandPhoto");
+            if (p) p.src = b64;
+          } else {
+            liveSettings.symbol_url = b64;
+            const s = document.getElementById("previewCandSymbol");
+            if (s) s.src = b64;
+          }
           showToast("फ़ोटो तैयार हो गई — अब सेव करें दबाएँ।");
         };
         img.src = e.target.result;
@@ -1180,8 +1932,8 @@
         const res = await apiCall("save_settings", payload, true);
         if (res && res.ok) {
           liveSettings = { ...liveSettings, ...payload };
-          showToast("उम्मीदवार प्रोफ़ाइल व टेम्पलेट सेव हो गए!");
-        } else showToast(res && res.error ? res.error : "सेव विफल!");
+          showToast("उम्मीदवार प्रोफ़ाइल व टेम्पलेट सेव हो गए!", "success");
+        } else showToast(res && res.error ? res.error : "सेव विफल!", "error");
       });
     }
 
@@ -1200,16 +1952,19 @@
       }[tpl] || "linear-gradient(90deg,#0f172a,#1e3a8a)";
       return `
       <div style="border:2px solid #0f172a;border-radius:10px;overflow:hidden;font-family:sans-serif;background:#fff;break-inside:avoid;">
-        <div style="background:${headerBg};color:${tpl === 'tricolor' ? '#0f172a' : '#fff'};padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:12px;font-weight:900;">${esc(liveSettings.candidate_name || activeAssemblyName)}</div>
-            <div style="font-size:9px;font-weight:700;">${esc(liveSettings.party_name || "")} · ${esc(liveSettings.slogan || "")}</div>
+        <div style="background:${headerBg};color:${tpl === 'tricolor' ? '#0f172a' : '#fff'};padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${liveSettings.photo_url ? `<img src="${liveSettings.photo_url}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid #fff;" />` : ""}
+            <div>
+              <div style="font-size:12px;font-weight:900;">${esc(liveSettings.candidate_name || activeAssemblyName)}</div>
+              <div style="font-size:9px;font-weight:700;">${esc(liveSettings.party_name || "")} · ${esc(liveSettings.slogan || "")}</div>
+            </div>
           </div>
-          ${liveSettings.symbol_url ? `<img src="${liveSettings.symbol_url}" style="width:28px;height:28px;border-radius:6px;background:#fff;padding:2px;" />` : `<div style="font-size:9px;font-weight:900;">चुनाव चिन्ह</div>`}
+          ${liveSettings.symbol_url ? `<img src="${liveSettings.symbol_url}" style="width:28px;height:28px;border-radius:6px;background:#fff;padding:2px;object-fit:contain;" />` : `<div style="font-size:9px;font-weight:900;">चुनाव चिन्ह</div>`}
         </div>
         <div style="padding:8px 10px;font-size:10px;line-height:1.45;">
           <div style="font-size:12px;font-weight:900;">${esc(v.name || "")} <span style="float:right;">क्र. #${esc(v.sr_no || "")}</span></div>
-          <div>पिता/पति: <b>${esc(v.relative_name || "—")}</b></div>
+          <div>पिता/पति: <b>${esc(v.relative_name || "—")}</b> · उम्र/लिंग: <b>${esc(v.age || "—")}/${esc(genderLabelHi(v.gender))}</b></div>
           <div>EPIC: <b>${esc(v.epic_no || "—")}</b> · मकान: <b>${esc(v.house_no || "—")}</b></div>
           <div>बूथ: <b>${bn}</b> · ${esc(org.booth_name || "")}</div>
           <div>ब्लॉक: <b>${esc(v.block_name || org.block_name || "—")}</b> · पंचायत: <b>${esc(v.gram_panchayat || org.gram_panchayat || "—")}</b></div>
@@ -1230,7 +1985,7 @@
     async function openBoothPdf(bn) {
       const res = await apiCall("get_booth_voters", { access_id: activeAssemblyId, sheet_url: activeSheetUrl, booth_no: bn });
       if (res && res.ok && res.voters && res.voters.length) openPrintWindow(res.voters, `बूथ ${bn} पर्ची`);
-      else showToast("इस बूथ में कोई मतदाता नहीं मिला।");
+      else showToast("इस बूथ में कोई मतदाता नहीं मिला।", "error");
     }
 
     function printSingleVoterPdf(bn, sr) {
@@ -1239,8 +1994,9 @@
     }
 
     function printCurrentFilteredVotersPdf() {
-      const list = getVisibleVoters().slice(0, voterDisplayLimit);
+      const list = getFilteredVotersList().slice(0, voterDisplayLimit);
       if (list.length) openPrintWindow(list, "मतदाता पर्ची");
+      else showToast("प्रिंट करने के लिए कोई मतदाता नहीं है।", "error");
     }
 
     function sendSingleVoterWa(bn, sr) {
@@ -1258,8 +2014,8 @@
       const num = document.getElementById("adminWaInput").value.trim();
       await withButtonLock(btn, "सेव...", async () => {
         const res = await apiCall("save_support_whatsapp", { whatsapp_number: num });
-        if (res && res.ok) { supportWhatsappNumber = cleanWaNumber(res.whatsapp_number); showToast(res.message); }
-        else showToast(res && res.error ? res.error : "सेव विफल!");
+        if (res && res.ok) { supportWhatsappNumber = cleanWaNumber(res.whatsapp_number); showToast(res.message, "success"); }
+        else showToast(res && res.error ? res.error : "सेव विफल!", "error");
       });
     }
 
@@ -1282,14 +2038,14 @@
     }
 
     async function openActivityLogModal() {
-      document.getElementById("modalContent").innerHTML = `<div class="text-xs font-bold text-slate-600 py-4 text-center">एक्टिविटी लॉग लोड हो रहा है...</div>`;
+      document.getElementById("modalContent").innerHTML = `<div class="text-xs font-bold text-slate-600 py-6 text-center">एक्टिविटी लॉग लोड हो रहा है...</div>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
       const res = await apiCall("get_activity_logs", { access_id: activeAssemblyId, sheet_url: activeSheetUrl });
       const logs = (res && res.ok && res.logs) ? res.logs : [];
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">📜 एक्टिविटी लॉग (${logs.length})</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
         <div class="space-y-2 max-h-[60vh] overflow-y-auto">${logs.length ? logs.map(l => `
-          <div class="rounded-xl border border-slate-200 p-2.5 text-[11px] bg-slate-50">
+          <div class="sub-surface rounded-xl border border-slate-200 p-2.5 text-[11px] bg-slate-50">
             <div class="flex justify-between font-black text-slate-900"><span>${esc(l.action)}</span><span class="text-slate-500">${esc(l.timestamp)}</span></div>
             <div class="text-slate-700">${esc(l.details)}</div>
             <div class="text-[10px] text-blue-900 font-bold">द्वारा: ${esc(l.actor_id)}</div>
@@ -1299,13 +2055,13 @@
     async function downloadJsonBackup(btn) {
       await withButtonLock(btn, "बैकअप बन रहा...", async () => {
         const res = await apiCall("get_backup_data", { access_id: activeAssemblyId, sheet_url: activeSheetUrl });
-        if (!res || !res.ok) { showToast(res && res.error ? res.error : "बैकअप विफल!"); return; }
+        if (!res || !res.ok) { showToast(res && res.error ? res.error : "बैकअप विफल!", "error"); return; }
         const blob = new Blob([JSON.stringify(res, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `${activeAssemblyName || "portal"}_backup_${new Date().toISOString().slice(0,10)}.json`;
         a.click();
-        showToast("पूरा JSON बैकअप डाउनलोड हो गया!");
+        showToast("पूरा JSON बैकअप डाउनलोड हो गया!", "success");
       });
     }
 
@@ -1323,11 +2079,11 @@
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">🔍 डुप्लीकेट जांच रिपोर्ट</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
         <div class="space-y-3 text-xs">
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
             <div class="font-black text-amber-900">डुप्लीकेट मोबाइल (${dupMob.length})</div>
             <div class="mt-1 text-slate-700">${dupMob.length ? dupMob.slice(0, 15).map(([k, c]) => `${esc(k)} (${c} बार)`).join(", ") : "कोई डुप्लीकेट मोबाइल नहीं मिला।"}</div>
           </div>
-          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5">
             <div class="font-black text-rose-900">डुप्लीकेट EPIC (${dupEpic.length})</div>
             <div class="mt-1 text-slate-700">${dupEpic.length ? dupEpic.slice(0, 15).map(([k, c]) => `${esc(k)} (${c} बार)`).join(", ") : "कोई डुप्लीकेट EPIC नहीं मिला।"}</div>
           </div>
@@ -1339,41 +2095,41 @@
       const list = assembliesList.filter(a => a.role !== "ADMIN");
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">📊 मास्टर ओवरव्यू (${list.length} विधानसभा)</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
-        <div class="space-y-2">${list.map(a => `<div class="rounded-xl border border-slate-200 p-3 text-xs"><div class="font-black">${esc(a.assembly_name)}</div><div class="text-slate-600">ID: ${esc(a.access_id)} · प्रभारी: ${esc(a.head_name || "—")}</div></div>`).join("")}</div>`;
+        <div class="space-y-2">${list.map(a => `<div class="sub-surface rounded-2xl border border-slate-200 p-3 text-xs"><div class="font-black">${esc(a.assembly_name)}</div><div class="text-slate-600">ID: ${esc(a.access_id)} · प्रभारी: ${esc(a.head_name || "—")}</div></div>`).join("")}</div>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
 
     function openNoticeModal() {
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">📢 सूचना भेजें</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
-        <input id="ntTitle" type="text" placeholder="शीर्षक" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-        <textarea id="ntMsg" rows="3" placeholder="संदेश लिखें..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></textarea>
-        <button onclick="saveNotice(this)" class="w-full py-2.5 rounded-xl bg-purple-600 text-white text-xs font-black">प्रकाशित करें</button>`;
+        <input id="ntTitle" type="text" placeholder="शीर्षक" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+        <textarea id="ntMsg" rows="3" placeholder="संदेश लिखें..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"></textarea>
+        <button onclick="saveNotice(this)" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow">प्रकाशित करें</button>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
 
     async function saveNotice(btn) {
       const title = document.getElementById("ntTitle").value.trim();
       const message = document.getElementById("ntMsg").value.trim();
-      if (!title || !message) { showToast("शीर्षक और संदेश दोनों लिखें।"); return; }
+      if (!title || !message) { showToast("शीर्षक और संदेश दोनों लिखें।", "error"); return; }
       await withButtonLock(btn, "प्रकाशित हो रहा है...", async () => {
         const res = await apiCall("save_notice", { access_id: activeAssemblyId, sheet_url: activeSheetUrl, title, message });
         if (res && res.ok) { closeModal(); await refreshCurrentAssembly(); }
-        else showToast(res && res.error ? res.error : "त्रुटि!");
+        else showToast(res && res.error ? res.error : "त्रुटि!", "error");
       });
     }
 
     function openCreateAssemblyModal() {
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">+ नई विधानसभा शीट बनाएँ</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
-        <div class="space-y-2">
-          <input id="caName" type="text" placeholder="विधानसभा का नाम" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="caId" type="text" placeholder="Access ID" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="caPin" type="text" placeholder="PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="caHead" type="text" placeholder="प्रभारी का नाम" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="caPhone" type="text" placeholder="मोबाइल नंबर" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <input id="caRange" type="text" placeholder="बूथ रेंज (जैसे: 1-250 या 1,2,5-10)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-          <button onclick="submitCreateAssembly(this)" class="w-full py-2.5 rounded-xl bg-blue-900 text-white text-xs font-black">नई शीट बनाएँ</button>
+        <div class="space-y-2.5">
+          <input id="caName" type="text" placeholder="विधानसभा का नाम" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="caId" type="text" placeholder="Access ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="caPin" type="text" placeholder="PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="caHead" type="text" placeholder="प्रभारी का नाम" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="caPhone" type="text" placeholder="मोबाइल नंबर" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <input id="caRange" type="text" placeholder="बूथ रेंज (जैसे: 1-250 या 1,2,5-10)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <button onclick="submitCreateAssembly(this)" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">नई शीट बनाएँ</button>
         </div>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
@@ -1388,8 +2144,8 @@
           head_phone: document.getElementById("caPhone").value.trim(),
           booth_range: document.getElementById("caRange").value.trim()
         });
-        if (res && res.ok) { closeModal(); showToast(res.message); await enterApp(); }
-        else showToast(res && res.error ? res.error : "त्रुटि!");
+        if (res && res.ok) { closeModal(); showToast(res.message, "success"); await enterApp(); }
+        else showToast(res && res.error ? res.error : "त्रुटि!", "error");
       });
     }
 
@@ -1398,8 +2154,8 @@
       const user_id = document.getElementById("nuUserId").value.trim();
       const pin = document.getElementById("nuPin").value.trim();
       const phone = document.getElementById("nuPhone").value.trim();
-      if (!name || !user_id || !pin) { showToast("नाम, User ID और PIN अनिवार्य हैं।"); return; }
-      if (phone && phone.replace(/\D/g, "").length < 10) { showToast("मोबाइल नंबर कम से कम 10 अंकों का लिखें।"); return; }
+      if (!name || !user_id || !pin) { showToast("नाम, User ID और PIN अनिवार्य हैं।", "error"); return; }
+      if (phone && phone.replace(/\D/g, "").length < 10) { showToast("मोबाइल नंबर कम से कम 10 अंकों का लिखें।", "error"); return; }
 
       await withButtonLock(btn, "सेव हो रहा है...", async () => {
         const res = await apiCall("create_user", {
@@ -1418,9 +2174,9 @@
             if (el) el.value = "";
           });
           window.__hasUnsavedChanges = false;
-          showToast(res.message);
+          showToast(res.message, "success");
           await refreshCurrentAssembly();
-        } else showToast(res && res.error ? res.error : "त्रुटि!");
+        } else showToast(res && res.error ? res.error : "त्रुटि!", "error");
       });
     }
 
@@ -1429,18 +2185,25 @@
       if (!u) return;
       document.getElementById("modalContent").innerHTML = `
         <div class="flex items-center justify-between"><div class="text-sm font-black">सदस्य अपडेट (${esc(uid)})</div><button onclick="closeModal()" class="text-lg font-black">✕</button></div>
-        <select id="euStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+        <select id="euStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
           <option value="ACTIVE" ${u.status !== "INACTIVE" ? "selected" : ""}>ACTIVE</option>
           <option value="INACTIVE" ${u.status === "INACTIVE" ? "selected" : ""}>INACTIVE</option>
         </select>
-        <input id="euPin" type="text" placeholder="नया PIN (वैकल्पिक)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-        <button onclick="saveUserStatusPin(this, '${esc(uid)}')" class="w-full py-2.5 rounded-xl bg-blue-900 text-white text-xs font-black">अपडेट करें</button>`;
+        <input id="euPin" type="text" placeholder="नया PIN (वैकल्पिक)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+        <div id="euConfirmNotice" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-[11px] font-bold text-rose-800">
+          ⚠️ आप इस सदस्य को INACTIVE करने जा रहे हैं — पुष्टि करने के लिए पुनः बटन दबाएँ।
+        </div>
+        <button onclick="saveUserStatusPin(this, '${esc(uid)}')" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-black shadow">अपडेट करें</button>`;
       document.getElementById("modalOverlay").classList.remove("hidden");
     }
 
     async function saveUserStatusPin(btn, uid) {
       const status = document.getElementById("euStatus").value;
-      if (status === "INACTIVE" && !confirm(`क्या आप वाकई "${uid}" को INACTIVE करना चाहते हैं?`)) return;
+      const notice = document.getElementById("euConfirmNotice");
+      if (status === "INACTIVE" && notice && notice.classList.contains("hidden")) {
+        notice.classList.remove("hidden");
+        return;
+      }
       await withButtonLock(btn, "अपडेट हो रहा है...", async () => {
         const res = await apiCall("update_user_status_pin", {
           access_id: activeAssemblyId,
@@ -1449,8 +2212,8 @@
           status,
           new_pin: document.getElementById("euPin").value.trim()
         });
-        if (res && res.ok) { closeModal(); showToast(res.message); await refreshCurrentAssembly(); }
-        else showToast(res && res.error ? res.error : "त्रुटि!");
+        if (res && res.ok) { closeModal(); showToast(res.message, "success"); await refreshCurrentAssembly(); }
+        else showToast(res && res.error ? res.error : "त्रुटि!", "error");
       });
     }
 
@@ -1463,8 +2226,8 @@
           block_name: document.getElementById("bulkBlock").value.trim(),
           gram_panchayat: document.getElementById("bulkPanchayat").value.trim()
         });
-        if (res && res.ok) { showToast(res.message); await refreshCurrentAssembly(); }
-        else showToast(res && res.error ? res.error : "त्रुटि!");
+        if (res && res.ok) { showToast(res.message, "success"); await refreshCurrentAssembly(); }
+        else showToast(res && res.error ? res.error : "त्रुटि!", "error");
       });
     }
 
@@ -1478,7 +2241,7 @@
         }
       });
       loadPublicConfig();
-      if (window.lucide) lucide.createIcons();
+      refreshIcons();
     });
   </script>
 </body>
