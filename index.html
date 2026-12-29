@@ -118,6 +118,28 @@
       animation: voicePulse 1s infinite;
     }
 
+    /* Glowing & Blinking Live Indicator */
+    @keyframes liveBadgeGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 8px rgba(16, 185, 129, 0.35);
+        opacity: 1;
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(16, 185, 129, 0), 0 0 14px rgba(16, 185, 129, 0.78);
+        opacity: 0.74;
+      }
+    }
+    @keyframes liveDotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 6px #10b981; }
+      50% { opacity: 0.28; transform: scale(0.8); box-shadow: 0 0 12px #34d399; }
+    }
+    .live-badge-glow {
+      animation: liveBadgeGlow 1.6s ease-in-out infinite;
+    }
+    .live-dot-blink {
+      animation: liveDotBlink 1.1s ease-in-out infinite;
+    }
+
     /* Dark Mode Overrides — Enhanced Contrast */
     body.dark {
       background-color: #060d1c;
@@ -440,7 +462,7 @@
           <div class="min-w-0 flex-1">
             <div id="sidebarUserName" class="text-xs font-extrabold text-white truncate">Admin</div>
             <div class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span class="live-dot-blink w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span id="sidebarUserId" class="truncate">लाइव कनेक्टेड</span>
             </div>
           </div>
@@ -474,8 +496,12 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h2 id="topPageTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">डैशबोर्ड</h2>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> लाइव
+              <span class="live-badge-glow inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-extrabold shrink-0">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="live-dot-blink relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>लाइव</span>
               </span>
             </div>
             <div id="topUserMeta" class="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">मुख्य एडमिन</div>
@@ -632,7 +658,9 @@
                   </div>
                   <div id="biDonutScopeLabel" class="text-[10px] font-bold text-slate-500 mt-0.5">कुल पंजीकृत मतदाता विश्लेषण</div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-black">लाइव</span>
+                <span class="live-badge-glow inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10px] font-black">
+                  <span class="live-dot-blink w-1.5 h-1.5 rounded-full bg-emerald-500"></span> लाइव
+                </span>
               </div>
               <div class="flex items-center gap-4">
                 <div class="relative w-28 h-28 shrink-0">
@@ -763,9 +791,20 @@
                 <select id="nuRole" onchange="onNuRoleChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold outline-none focus:border-blue-600"></select>
                 <input id="nuBooth" type="text" placeholder="बूथ नं. (जैसे: 1-5, 10, 12)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600" />
 
-                <div id="nuPannaRangeWrap" class="hidden grid grid-cols-2 gap-2">
-                  <input id="nuStartSr" type="number" min="1" placeholder="क्र.सं. शुरू *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600" />
-                  <input id="nuEndSr" type="number" min="1" placeholder="क्र.सं. तक *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600" />
+                <div id="nuPannaRangeWrap" class="hidden space-y-2 rounded-2xl bg-blue-50/70 border border-blue-200 p-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold text-blue-900">📄 पन्ना विवरण (अधिकतम 31 मतदाता)</span>
+                    <span id="nuPannaCountBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">0 / 31</span>
+                  </div>
+                  <input id="nuPageNo" type="number" min="1" placeholder="पेज / पन्ना नं. (जैसे: 1, 2, 3...) *"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-blue-600" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="nuStartSr" type="number" min="1" oninput="updatePannaRangeInfo()" placeholder="क्र.सं. शुरू *"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-blue-600" />
+                    <input id="nuEndSr" type="number" min="1" oninput="updatePannaRangeInfo()" placeholder="क्र.सं. तक (अधिकतम 31) *"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none focus:border-blue-600" />
+                  </div>
+                  <div id="nuPannaHint" class="text-[10px] font-bold text-slate-500">उदाहरण: बूथ 2 · पेज नं. 1 · क्र.सं. 1 से 31 तक।</div>
                 </div>
 
                 <button type="button" onclick="createTeamUser(this)"
@@ -1960,13 +1999,17 @@
             const ph = String(u.phone || "").replace(/\D/g, "");
             const wa = ph.length >= 10 ? `https://wa.me/${ph.length === 10 ? "91" + ph : ph}` : "";
             const uidSafe = escJsAttr(u.user_id);
+            const scopeStr = String(u.assigned_scope || "").trim();
+            const pannaPageTag = (String(u.role || "").toUpperCase() === "PANNA" && scopeStr && scopeStr !== String(u.booth_no || "").trim())
+              ? ` · 📄 ${esc(scopeStr)}`
+              : "";
             return `
             <div class="sub-surface rounded-2xl p-3.5 space-y-2.5 flex flex-col justify-between">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-extrabold text-slate-900 truncate">${esc(u.name || u.user_id)}</div>
                   <div class="text-[11px] font-semibold text-slate-500 truncate">${esc(roleLabelHi(u.role))} · ${esc(u.user_id)}</div>
-                  <div class="text-[10px] font-bold text-slate-600 mt-1">बूथ: ${esc(u.booth_no || "—")}${u.start_sr_no && u.end_sr_no ? ` · क्र. ${esc(u.start_sr_no)}-${esc(u.end_sr_no)}` : ""}</div>
+                  <div class="text-[10px] font-bold text-slate-600 mt-1">बूथ: ${esc(u.booth_no || "—")}${pannaPageTag}${u.start_sr_no && u.end_sr_no ? ` · क्र. ${esc(u.start_sr_no)}-${esc(u.end_sr_no)}` : ""}</div>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-black shrink-0 ${isAct ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}">${esc(st)}</span>
               </div>
@@ -2185,15 +2228,79 @@
 
     function onNuRoleChange() {
       const r = document.getElementById("nuRole")?.value || "";
-      document.getElementById("nuPannaRangeWrap")?.classList.toggle("hidden", r !== "PANNA");
+      const isPanna = r === "PANNA";
+      document.getElementById("nuPannaRangeWrap")?.classList.toggle("hidden", !isPanna);
+      const bInp = document.getElementById("nuBooth");
+      if (bInp) {
+        bInp.placeholder = isPanna ? "बूथ नं. (जैसे: 2) *" : "बूथ नं. (जैसे: 1-5, 10, 12)";
+      }
+      updatePannaRangeInfo();
+    }
+
+    // पन्ना प्रमुख के लिए लाइव 31-मतदाता सीमा जाँच
+    function updatePannaRangeInfo() {
+      const startEl = document.getElementById("nuStartSr");
+      const endEl = document.getElementById("nuEndSr");
+      const badge = document.getElementById("nuPannaCountBadge");
+      const hint = document.getElementById("nuPannaHint");
+      if (!startEl || !endEl || !badge || !hint) return;
+
+      const sNum = parseInt(String(startEl.value || "").trim(), 10);
+      const eNum = parseInt(String(endEl.value || "").trim(), 10);
+
+      if (!isNaN(sNum) && sNum >= 1) {
+        endEl.min = String(sNum);
+        endEl.max = String(sNum + 30);
+      } else {
+        endEl.min = "1";
+        endEl.removeAttribute("max");
+      }
+
+      if (isNaN(sNum) || sNum < 1) {
+        badge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200";
+        badge.textContent = "0 / 31";
+        hint.className = "text-[10px] font-bold text-slate-500";
+        hint.textContent = "उदाहरण: बूथ 2 · पेज नं. 1 · क्र.सं. 1 से 31 तक।";
+        return;
+      }
+
+      if (isNaN(eNum) || eNum < 1) {
+        badge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+        badge.textContent = "सीमा: " + (sNum + 30) + " तक";
+        hint.className = "text-[10px] font-bold text-blue-800";
+        hint.textContent = `अधिकतम क्र.सं. ${sNum + 30} तक दर्ज कर सकते हैं (कुल 31 मतदाता)।`;
+        return;
+      }
+
+      if (eNum < sNum) {
+        badge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300";
+        badge.textContent = "अमान्य रेंज";
+        hint.className = "text-[10px] font-bold text-rose-600";
+        hint.textContent = "⚠️ क्र.सं. तक, क्र.सं. शुरू से छोटा नहीं हो सकता।";
+        return;
+      }
+
+      const count = eNum - sNum + 1;
+      if (count > 31) {
+        badge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white";
+        badge.textContent = `${count} / 31 (सीमा पार!)`;
+        hint.className = "text-[10px] font-bold text-rose-600";
+        hint.textContent = `⚠️ अधिकतम 31 मतदाता ही अनुमत हैं! कृपया क्र.सं. ${sNum + 30} या उससे कम रखें।`;
+      } else {
+        badge.className = "text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+        badge.textContent = `✓ ${count} / 31 मतदाता`;
+        hint.className = "text-[10px] font-bold text-emerald-700";
+        hint.textContent = `सही पन्ना रेंज: कुल ${count} मतदाता चुने गए।`;
+      }
     }
 
     function resetTeamUserForm() {
-      ["nuName", "nuUserId", "nuPin", "nuPhone", "nuBooth", "nuStartSr", "nuEndSr"].forEach(id => {
+      ["nuName", "nuUserId", "nuPin", "nuPhone", "nuBooth", "nuPageNo", "nuStartSr", "nuEndSr"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
       dirtyTeamForm = false;
+      updatePannaRangeInfo();
     }
 
     async function createTeamUser(btn) {
@@ -2203,6 +2310,7 @@
       const phone = String(document.getElementById("nuPhone")?.value || "").replace(/\D/g, "");
       const role = String(document.getElementById("nuRole")?.value || "BOOTH").toUpperCase();
       const booth_no = String(document.getElementById("nuBooth")?.value || "").trim();
+      const page_no = String(document.getElementById("nuPageNo")?.value || "").trim();
       const start_sr_no = String(document.getElementById("nuStartSr")?.value || "").trim();
       const end_sr_no = String(document.getElementById("nuEndSr")?.value || "").trim();
 
@@ -2219,19 +2327,30 @@
         return;
       }
       if (role === "PANNA") {
+        const pNum = parseInt(page_no, 10);
+        if (isNaN(pNum) || pNum < 1) {
+          showToast("पन्ना प्रमुख के लिए सही पेज / पन्ना नंबर (जैसे: 1, 2) दर्ज करें।", "error");
+          return;
+        }
         const sNum = parseInt(start_sr_no, 10);
         const eNum = parseInt(end_sr_no, 10);
         if (isNaN(sNum) || isNaN(eNum) || sNum < 1 || eNum < sNum) {
           showToast("पन्ना प्रमुख के लिए सही क्र.सं. शुरू व तक दर्ज करें।", "error");
           return;
         }
+        const pannaCount = eNum - sNum + 1;
+        if (pannaCount > 31) {
+          showToast(`पन्ना प्रमुख के लिए अधिकतम 31 मतदाता (जैसे ${sNum} से ${sNum + 30}) ही अनुमत हैं!`, "error");
+          return;
+        }
       }
+      const computedScope = role === "PANNA" && page_no ? `पेज नं. ${page_no}` : booth_no;
       await withButtonLock(btn, "सेव हो रहा है...", async () => {
         const res = await apiCall("create_user", {
           access_id: activeAssemblyId,
           sheet_url: activeSheetUrl,
           name, user_id, pin, phone, role, booth_no,
-          assigned_scope: booth_no,
+          assigned_scope: computedScope,
           start_sr_no, end_sr_no,
           assigned_by_id: currentUser.user_id
         }, true);
@@ -3232,6 +3351,10 @@
       const st = String(currentUser.status || "ACTIVE").toUpperCase();
       const waDigits = String(supportWhatsappNumber || "").replace(/\D/g, "");
       const waHref = waDigits.length >= 10 ? `https://wa.me/${waDigits.length === 10 ? "91" + waDigits : waDigits}` : "#";
+      const myScopeStr = String(currentUser.assigned_scope || "").trim();
+      const myBoothDisplay = currentRole === "PANNA"
+        ? `बूथ ${currentUser.booth_no || "—"}${myScopeStr && myScopeStr !== String(currentUser.booth_no || "").trim() ? " · " + myScopeStr : ""}${currentUser.start_sr_no && currentUser.end_sr_no ? ` (क्र. ${currentUser.start_sr_no}-${currentUser.end_sr_no})` : ""}`
+        : (currentUser.booth_no || "संपूर्ण विधानसभा");
 
       card.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -3255,7 +3378,7 @@
         <div class="grid sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-200">
           <div class="sub-surface rounded-2xl p-3">
             <div class="text-[10px] font-bold text-slate-500">आवंटित बूथ क्षेत्र</div>
-            <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(currentUser.booth_no || "संपूर्ण विधानसभा")}</div>
+            <div class="text-sm font-extrabold text-slate-900 mt-0.5">${esc(myBoothDisplay)}</div>
           </div>
           <div class="sub-surface rounded-2xl p-3">
             <div class="text-[10px] font-bold text-slate-500">कुल मतदाता दायरा</div>
@@ -3460,7 +3583,7 @@
         if (localStorage.getItem("dbp_theme") === "dark") document.body.classList.add("dark");
       } catch (_) {}
 
-      const teamIds = new Set(["nuName", "nuUserId", "nuPin", "nuPhone", "nuBooth", "nuStartSr", "nuEndSr"]);
+      const teamIds = new Set(["nuName", "nuUserId", "nuPin", "nuPhone", "nuBooth", "nuPageNo", "nuStartSr", "nuEndSr"]);
       const setIds = new Set(["setCandName", "setPartyName", "setSymbolName", "setSlogan", "setElecDate", "setElecTime", "setPhotoUrl", "setSymbolUrl"]);
       const modalIds = new Set(["evMobile", "evCaste", "evAge", "evHouse", "evBlock", "evPanch", "evRemarks", "evTag", "evGender", "evVoted"]);
 
