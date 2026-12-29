@@ -1131,6 +1131,7 @@
     let pendingConfirmCallback = null;
     let globalSearchTimer = null;
     let voterSearchTimer = null;
+    let liveClockTimer = null;
     let activeFamilyBoothNo = "";
     let activeFamilyListCache = [];
 
@@ -1222,6 +1223,60 @@
     function formatNum(n) {
       const num = Number(n || 0);
       return isNaN(num) ? "0" : num.toLocaleString("en-IN");
+    }
+
+    // समय के अनुसार सटीक हिंदी अभिवादन व आइकन
+    function getHindiGreeting(hr) {
+      if (hr >= 4 && hr < 12) return { text: "सुप्रभात", icon: "🌅" };
+      if (hr >= 12 && hr < 17) return { text: "शुभ दोपहर", icon: "☀️" };
+      if (hr >= 17 && hr < 20) return { text: "शुभ संध्या", icon: "🌆" };
+      return { text: "शुभ रात्रि", icon: "🌙" };
+    }
+
+    function formatHindiDate(d) {
+      try {
+        return d.toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      } catch (_) {
+        return d.toISOString().slice(0, 10);
+      }
+    }
+
+    function formatLiveTime(d) {
+      try {
+        return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+      } catch (_) {
+        return d.toTimeString().slice(0, 8);
+      }
+    }
+
+    // डैशबोर्ड पर तारीख़, लाइव घड़ी और अभिवादन को हर सेकंड ताज़ा रखें
+    function updateLiveClockUi() {
+      if (!currentUser) return;
+      const clockEl = document.getElementById("execLiveClock");
+      const dateEl = document.getElementById("execDateText");
+      const greetEl = document.getElementById("execGreetText");
+      if (!clockEl && !dateEl && !greetEl) return;
+
+      const now = new Date();
+      if (clockEl) clockEl.textContent = formatLiveTime(now);
+      if (dateEl) dateEl.textContent = `✨ ${formatHindiDate(now)}`;
+      if (greetEl) {
+        const g = getHindiGreeting(now.getHours());
+        greetEl.textContent = `${g.icon} ${g.text}, ${currentUser.name || currentUser.user_id}!`;
+      }
+    }
+
+    function startLiveClock() {
+      stopLiveClock();
+      updateLiveClockUi();
+      liveClockTimer = setInterval(updateLiveClockUi, 1000);
+    }
+
+    function stopLiveClock() {
+      if (liveClockTimer) {
+        clearInterval(liveClockTimer);
+        liveClockTimer = null;
+      }
     }
 
     function hasAnyUnsavedChanges() {
@@ -1527,6 +1582,7 @@
     }
 
     function doLogout() {
+      stopLiveClock();
       currentUser = null;
       currentRole = "";
       adminImpersonatorBackup = null;
@@ -1933,22 +1989,24 @@
       // 1. Executive Welcome Banner
       const banner = document.getElementById("execWelcomeBanner");
       if (banner && currentUser) {
-        const hr = new Date().getHours();
-        const greet = hr < 12 ? "सुप्रभात" : hr < 17 ? "नमस्कार" : "शुभ संध्या";
-        let dateStr = "";
-        try {
-          dateStr = new Date().toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-        } catch (_) {
-          dateStr = new Date().toISOString().slice(0, 10);
-        }
+        const now = new Date();
+        const greet = getHindiGreeting(now.getHours());
+        const dateStr = formatHindiDate(now);
+        const timeStr = formatLiveTime(now);
         const pct = total ? ((done / total) * 100).toFixed(1) : "0.0";
         banner.innerHTML = `
           <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold text-amber-300">
-              <span>✨ ${esc(dateStr)}</span>
-              ${activeAssemblyName ? `<span>· ${esc(activeAssemblyName)}</span>` : ""}
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold text-amber-300">
+                <span id="execDateText">✨ ${esc(dateStr)}</span>
+                ${activeAssemblyName ? `<span>· ${esc(activeAssemblyName)}</span>` : ""}
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-extrabold text-emerald-200 tabular-nums" title="लाइव समय">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="execLiveClock">${esc(timeStr)}</span>
+              </div>
             </div>
-            <div class="text-xl sm:text-2xl font-black tracking-tight">${greet}, ${esc(currentUser.name || currentUser.user_id)}!</div>
+            <div id="execGreetText" class="text-xl sm:text-2xl font-black tracking-tight">${greet.icon} ${greet.text}, ${esc(currentUser.name || currentUser.user_id)}!</div>
             <div class="text-xs text-slate-300 font-semibold">${esc(roleLabelHi(currentRole))} · मोबाइल संपर्क लक्ष्य प्रगति: <span class="text-emerald-300 font-black">${pct}%</span> (${formatNum(done)} / ${formatNum(total)})</div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1956,6 +2014,7 @@
             <button type="button" onclick="switchTab('org')" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-black transition">🏛 बूथ व परिवार</button>
             <button type="button" onclick="switchTab('voters')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-lg transition">👥 मतदाता सूची</button>
           </div>`;
+        startLiveClock();
       }
 
       // 2. Support Tag Animated Donut SVG (FIXED!)
@@ -3326,7 +3385,9 @@
     }
 
     function openPrintWindow(list, title) {
-      const gap = getSlipCutBorder() ? "14px" : "10px";
+      const hasCut = getSlipCutBorder();
+      const gap = hasCut ? "22px 20px" : "14px";
+      const gridPad = hasCut ? "8px" : "4px";
       const w = window.open("", "_blank");
       if (!w) {
         showToast("कृपया ब्राउज़र में Pop-up की अनुमति दें।", "error");
@@ -3337,11 +3398,11 @@
         `<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=swap" rel="stylesheet">` +
         `<style>` +
         `*{box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}` +
-        `body{font-family:'Mukta',sans-serif;margin:10px;background:#f1f5f9;}` +
-        `.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding:10px 14px;background:#0f172a;color:#fff;border-radius:12px;}` +
+        `body{font-family:'Mukta',sans-serif;margin:14px;background:#f1f5f9;}` +
+        `.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:#0f172a;color:#fff;border-radius:12px;}` +
         `.toolbar button{padding:7px 14px;border:none;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;}` +
-        `.grid{display:grid;grid-template-columns:1fr 1fr;gap:${gap};}` +
-        `@page{size:A4;margin:6mm;}` +
+        `.grid{display:grid;grid-template-columns:1fr 1fr;gap:${gap};padding:${gridPad};}` +
+        `@page{size:A4;margin:10mm;}` +
         `@media print{body{margin:0;background:#fff;}.toolbar{display:none !important;}}` +
         `</style></head><body>` +
         `<div class="toolbar"><span style="font-size:13px;font-weight:800;">${esc(title)} (${list.length} पर्चियाँ)</span>` +
