@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09152e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>बूथ मैनेजमेंट पोर्टल 2.0 — डिजिटल वॉर-रूम</title>
+  <title>बूथ मैनेजमेंट पोर्टल 2.0 — डिजिटल वॉर-रूम (सभी 7 सुधार सहित)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -569,7 +569,10 @@
           <!-- Mobile Progress Strip + Support Tag Quick Pills -->
           <div class="card-surface rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between text-xs font-extrabold">
-              <span class="flex items-center gap-1.5 text-slate-800"><i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i> मोबाइल संपर्क प्रगति रिपोर्ट</span>
+              <span class="flex items-center gap-1.5 text-slate-800">
+                <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i> मोबाइल संपर्क प्रगति रिपोर्ट
+                <span id="sheetFormulaSyncBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black">📊 शीट फ़ॉर्मूला सिंक</span>
+              </span>
               <span id="dashProgressPct" class="text-emerald-700 tabular-nums">0.0%</span>
             </div>
             <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
@@ -1291,6 +1294,155 @@
       return r || "कार्यकर्ता";
     }
 
+    const ROLE_RANK = { ADMIN: 5, ASSEMBLY: 4, MANDAL: 3, SHAKTIKENDRA: 2, BOOTH: 1, PANNA: 0 };
+
+    function getRoleRank(r) {
+      return ROLE_RANK[String(r || "").trim().toUpperCase()] ?? 0;
+    }
+
+    function getAssignableRolesForCurrentUser() {
+      const myRank = getRoleRank(currentRole);
+      const all = [
+        { val: "MANDAL", label: "मंडल अध्यक्ष (MANDAL)" },
+        { val: "SHAKTIKENDRA", label: "शक्तिकेंद्र प्रभारी (SHAKTIKENDRA)" },
+        { val: "BOOTH", label: "बूथ अध्यक्ष (BOOTH)" },
+        { val: "PANNA", label: "पन्ना प्रमुख (PANNA)" }
+      ];
+      if (["ADMIN", "ASSEMBLY"].includes(currentRole)) return all;
+      return all.filter(x => getRoleRank(x.val) < myRank);
+    }
+
+    function canManageTeamMember(u) {
+      if (!u) return false;
+      if (["ADMIN", "ASSEMBLY"].includes(currentRole)) return true;
+      if (currentRole === "PANNA") return false;
+      if (getRoleRank(u.role) >= getRoleRank(currentRole)) return false;
+      const allowed = getAllowedBoothSet();
+      if (!allowed || allowed.size === 0) return false;
+      const uBooths = parseBoothSet(u.booth_no || "");
+      if (uBooths.size === 0) return false;
+      for (const b of uBooths) {
+        if (!allowed.has(b)) return false;
+      }
+      return true;
+    }
+
+    function getVisibleTeamUsers() {
+      if (["ADMIN", "ASSEMBLY"].includes(currentRole)) return liveUsers;
+      const allowed = getAllowedBoothSet();
+      if (!allowed || allowed.size === 0) return [];
+      const myUid = String(currentUser?.user_id || "").toLowerCase();
+      return liveUsers.filter(u => {
+        if (String(u.user_id || "").toLowerCase() === myUid) return true;
+        if (getRoleRank(u.role) >= getRoleRank(currentRole)) return false;
+        const uBooths = parseBoothSet(u.booth_no || "");
+        for (const b of uBooths) {
+          if (allowed.has(b)) return true;
+        }
+        return false;
+      });
+    }
+
+    function normalizeGenderCodeClient(g) {
+      const s = String(g || "").trim().toUpperCase();
+      if (!s) return "";
+      if (s === "M" || s === "MALE" || s === "MAN" || s === "BOY" || s === "पुरुष" || s.startsWith("पु")) return "M";
+      if (s === "F" || s === "FEMALE" || s === "WOMAN" || s === "WOMEN" || s === "GIRL" || s === "W" || s === "महिला" || s.startsWith("म") || s === "स्त्री") return "F";
+      return "O";
+    }
+
+    function getAgeGroupKeyClient(ageVal) {
+      const a = parseInt(String(ageVal || "").replace(/\D/g, ""), 10);
+      if (isNaN(a)) return "";
+      if (a >= 18 && a <= 25) return "age_18_25";
+      if (a >= 26 && a <= 40) return "age_26_40";
+      if (a >= 41 && a <= 60) return "age_41_60";
+      if (a > 60) return "age_60_plus";
+      return "";
+    }
+
+    function applyLocalStatsDelta(bn, oldV, newV) {
+      if (!liveStats || !bn) return;
+      liveStats.booth_done = liveStats.booth_done || {};
+      liveStats.booth_supporter = liveStats.booth_supporter || {};
+      liveStats.booth_voted = liveStats.booth_voted || {};
+      liveStats.caste_counts = liveStats.caste_counts || {};
+
+      if (newV.mobile !== undefined) {
+        const hadMob = String(oldV.mobile || "").replace(/\D/g, "").length >= 10;
+        const hasMob = String(newV.mobile || "").replace(/\D/g, "").length >= 10;
+        if (hadMob !== hasMob) {
+          const d = hasMob ? 1 : -1;
+          liveStats.done = Math.max(0, Number(liveStats.done || 0) + d);
+          liveStats.booth_done[bn] = Math.max(0, Number(liveStats.booth_done[bn] || 0) + d);
+        }
+        liveStats.pending = Math.max(0, Number(liveStats.total || 0) - Number(liveStats.done || 0));
+      }
+
+      if (newV.support_tag !== undefined) {
+        const oldT = String(oldV.support_tag || "").trim();
+        const newT = String(newV.support_tag || "").trim();
+        if (oldT !== newT) {
+          const map = { "समर्थक": "supporter", "तटस्थ": "neutral", "विरोधी": "oppose", "प्रवासी": "migrant" };
+          if (map[oldT]) liveStats[map[oldT]] = Math.max(0, Number(liveStats[map[oldT]] || 0) - 1);
+          if (map[newT]) liveStats[map[newT]] = Number(liveStats[map[newT]] || 0) + 1;
+          if (oldT === "समर्थक") liveStats.booth_supporter[bn] = Math.max(0, Number(liveStats.booth_supporter[bn] || 0) - 1);
+          if (newT === "समर्थक") liveStats.booth_supporter[bn] = Number(liveStats.booth_supporter[bn] || 0) + 1;
+        }
+      }
+
+      if (newV.gender !== undefined) {
+        const oldG = normalizeGenderCodeClient(oldV.gender);
+        const newG = normalizeGenderCodeClient(newV.gender);
+        if (oldG !== newG) {
+          const gMap = { M: "male", F: "female", O: "other_gender" };
+          if (gMap[oldG]) liveStats[gMap[oldG]] = Math.max(0, Number(liveStats[gMap[oldG]] || 0) - 1);
+          if (gMap[newG]) liveStats[gMap[newG]] = Number(liveStats[gMap[newG]] || 0) + 1;
+        }
+      }
+
+      if (newV.age !== undefined) {
+        const oldA = getAgeGroupKeyClient(oldV.age);
+        const newA = getAgeGroupKeyClient(newV.age);
+        if (oldA !== newA) {
+          if (oldA) liveStats[oldA] = Math.max(0, Number(liveStats[oldA] || 0) - 1);
+          if (newA) liveStats[newA] = Number(liveStats[newA] || 0) + 1;
+        }
+      }
+
+      if (newV.voted !== undefined) {
+        const oldVo = String(oldV.voted || "").trim().toUpperCase() === "YES";
+        const newVo = String(newV.voted || "").trim().toUpperCase() === "YES";
+        if (oldVo !== newVo) {
+          const d = newVo ? 1 : -1;
+          liveStats.voted_yes = Math.max(0, Number(liveStats.voted_yes || 0) + d);
+          liveStats.booth_voted[bn] = Math.max(0, Number(liveStats.booth_voted[bn] || 0) + d);
+        }
+      }
+
+      if (newV.is_vip !== undefined) {
+        const oldVp = String(oldV.is_vip || "").trim().toUpperCase() === "YES";
+        const newVp = String(newV.is_vip || "").trim().toUpperCase() === "YES";
+        if (oldVp !== newVp) {
+          liveStats.vip_count = Math.max(0, Number(liveStats.vip_count || 0) + (newVp ? 1 : -1));
+        }
+      }
+
+      if (newV.caste !== undefined) {
+        const oldC = String(oldV.caste || "").trim();
+        const newC = String(newV.caste || "").trim();
+        if (oldC !== newC) {
+          if (oldC && liveStats.caste_counts[oldC]) {
+            liveStats.caste_counts[oldC] = Math.max(0, Number(liveStats.caste_counts[oldC]) - 1);
+            if (liveStats.caste_counts[oldC] === 0) delete liveStats.caste_counts[oldC];
+          }
+          if (newC && newC !== "-" && newC !== "—") {
+            liveStats.caste_counts[newC] = Number(liveStats.caste_counts[newC] || 0) + 1;
+          }
+        }
+      }
+    }
+
     function genderLabelHi(g) {
       const s = String(g || "").trim().toUpperCase();
       if (!s) return "—";
@@ -1825,6 +1977,17 @@
       const addTeam = document.getElementById("addTeamCard");
       if (addTeam) addTeam.classList.toggle("hidden", currentRole === "PANNA");
 
+      // Restrict assignable roles in Add Team form strictly below current user's role
+      const tmRoleSel = document.getElementById("tmRole");
+      if (tmRoleSel) {
+        const opts = getAssignableRolesForCurrentUser();
+        const prevVal = tmRoleSel.value;
+        tmRoleSel.innerHTML = opts.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
+        if (opts.some(o => o.val === prevVal)) tmRoleSel.value = prevVal;
+        else if (opts.length) tmRoleSel.value = opts[opts.length - 1].val;
+        onTeamRoleChange();
+      }
+
       const impBar = document.getElementById("impersonationBanner");
       if (impBar) {
         impBar.classList.toggle("hidden", !isImp);
@@ -1945,13 +2108,17 @@
     }
 
     async function refreshCurrentAssembly(btn) {
-      await withButtonLock(btn, "", async () => {
+      const run = async () => {
+        liveVoters = [];
+        loadedBoothSet.clear();
         await loadAssemblyData(false);
-        showToast("ताज़ा डेटा अपडेट हो गया!", "success");
-      });
+        showToast("ताज़ा डेटा लोड हो गया!", "success");
+      };
+      if (btn) await withButtonLock(btn, "...", run);
+      else await run();
     }
 
-    function mergeVotersIntoCache(list) {
+    function mergeVotersIntoCache(list, markLoaded = true) {
       if (!Array.isArray(list) || !list.length) return;
       const map = new Map();
       liveVoters.forEach(v => {
@@ -1962,7 +2129,7 @@
         const bn = extractBoothNumber(v.booth_no || v.booth);
         const k = `${bn}__${String(v.sr_no || "").trim()}`;
         map.set(k, v);
-        if (bn) loadedBoothSet.add(bn);
+        if (markLoaded && bn) loadedBoothSet.add(bn);
       });
       liveVoters = Array.from(map.values());
     }
@@ -1985,10 +2152,9 @@
           if (Array.isArray(cached.voters) && cached.voters.length) {
             liveVoters = cached.voters;
             loadedBoothSet.clear();
-            liveVoters.forEach(v => {
-              const b = extractBoothNumber(v.booth_no || v.booth);
-              if (b) loadedBoothSet.add(b);
-            });
+            if (Array.isArray(cached.loaded_booths)) {
+              cached.loaded_booths.forEach(b => { if (b) loadedBoothSet.add(String(b)); });
+            }
           }
           setOfflineBadge(!navigator.onLine);
           renderAllActiveViews();
@@ -2022,8 +2188,14 @@
       livePollTurnout = Array.isArray(res.poll_turnout) ? res.poll_turnout : [];
       liveVoters = [];
       loadedBoothSet.clear();
-      mergeVotersIntoCache(res.voters || []);
+      const serverLoadedBooths = Array.isArray(res.initial_booths_loaded) ? res.initial_booths_loaded : null;
+      mergeVotersIntoCache(res.voters || [], !serverLoadedBooths);
+      if (serverLoadedBooths) {
+        serverLoadedBooths.forEach(b => { if (b) loadedBoothSet.add(String(b)); });
+      }
 
+      const votersToCache = liveVoters.slice(0, 3000);
+      const cachedBoothList = liveVoters.length <= 3000 ? Array.from(loadedBoothSet) : [];
       await idbPut(cacheKey, {
         org: liveOrg,
         users: liveUsers,
@@ -2032,7 +2204,8 @@
         stats: liveStats,
         worker_activity: liveWorkerActivity,
         poll_turnout: livePollTurnout,
-        voters: liveVoters.slice(0, 3000)
+        loaded_booths: cachedBoothList,
+        voters: votersToCache
       });
 
       populateVoterBoothAndCasteFilters();
@@ -2133,7 +2306,7 @@
           castes: liveStats.caste_counts || {}
         };
       }
-      // Compute accurately from loaded scoped voters for MANDAL/SHAKTIKENDRA/BOOTH/PANNA
+      // Compute from loaded scoped voters first
       const out = {
         booths: getVisibleOrg().length,
         total: 0, done: 0, pending: 0,
@@ -2142,7 +2315,10 @@
         age18: 0, age26: 0, age41: 0, age60: 0,
         voted: 0, vip: 0, castes: {}
       };
+      const allowed = getAllowedBoothSet();
       liveVoters.forEach(v => {
+        const bn = extractBoothNumber(v.booth_no || v.booth);
+        if (allowed && allowed.size > 0 && !allowed.has(bn)) return;
         out.total++;
         if (String(v.mobile || "").replace(/\D/g, "").length >= 10) out.done++;
         const tg = String(v.support_tag || "").trim();
@@ -2166,6 +2342,28 @@
         const cs = String(v.caste || "").trim();
         if (cs && cs !== "-" && cs !== "—") out.castes[cs] = (out.castes[cs] || 0) + 1;
       });
+
+      // For multi-booth MANDAL / SHAKTIKENDRA where only the first booth is initially loaded,
+      // aggregate exact scoped KPIs across ALL allowed booths using liveStats per-booth maps!
+      if (currentRole !== "PANNA" && liveStats && allowed && allowed.size > 0) {
+        let allLoaded = true;
+        for (const b of allowed) {
+          if (!loadedBoothSet.has(b)) { allLoaded = false; break; }
+        }
+        if (!allLoaded) {
+          let sTot = 0, sDone = 0, sSup = 0, sVoted = 0;
+          allowed.forEach(b => {
+            sTot += Number(liveStats.booth_counts?.[b] || 0);
+            sDone += Number(liveStats.booth_done?.[b] || 0);
+            sSup += Number(liveStats.booth_supporter?.[b] || 0);
+            sVoted += Number(liveStats.booth_voted?.[b] || 0);
+          });
+          out.total = sTot;
+          out.done = sDone;
+          out.supporter = sSup;
+          out.voted = sVoted;
+        }
+      }
       out.pending = Math.max(0, out.total - out.done);
       return out;
     }
@@ -2185,6 +2383,8 @@
       document.getElementById("dashProgressPct").textContent = pctStr;
       document.getElementById("dashProgressBar").style.width = `${Math.min(100, pct)}%`;
       document.getElementById("welcomeSubtext").textContent = `${roleLabelHi(currentRole)} · मोबाइल संपर्क लक्ष्य प्रगति: ${pctStr} (${formatNum(t.done)} / ${formatNum(t.total)})`;
+      const sfBadge = document.getElementById("sheetFormulaSyncBadge");
+      if (sfBadge) sfBadge.classList.toggle("hidden", !(["ADMIN", "ASSEMBLY"].includes(currentRole) && liveStats?.source === "SHEET_DASHBOARD_FORMULAS"));
 
       document.getElementById("pillSup").textContent = formatNum(t.supporter);
       document.getElementById("pillNeu").textContent = formatNum(t.neutral);
@@ -2839,12 +3039,13 @@
       const el = document.getElementById("leaderboardList");
       const badge = document.getElementById("zeroWorkCountBadge");
       if (!el) return;
-      if (!liveUsers.length) {
+      const scopedUsers = getVisibleTeamUsers();
+      if (!scopedUsers.length) {
         el.innerHTML = `<div class="text-slate-400 font-semibold text-center py-6">टीम जोड़ने पर रैंकिंग दिखेगी</div>`;
         if (badge) badge.textContent = "0 निष्क्रिय";
         return;
       }
-      const scored = liveUsers.map(u => {
+      const scored = scopedUsers.map(u => {
         const k = String(u.user_id || "").toLowerCase();
         const cnt = Number(liveWorkerActivity[k]?.count || 0);
         return { u, cnt };
@@ -2926,12 +3127,26 @@
     }
 
     function jumpToVoterFilter(opts = {}) {
+      // Clear any previous filters first so clicking Gender then Age doesn't stack stale filters
+      voterTagFilter = "";
+      voterVipOnly = false;
+      const sInp = document.getElementById("voterSearch");
+      const aSel = document.getElementById("voterAgeFilter");
+      const gSel = document.getElementById("voterGenderFilter");
+      const cSel = document.getElementById("voterCasteFilter");
+      const stSel = document.getElementById("voterStatusFilter");
+      if (sInp) sInp.value = "";
+      if (aSel) aSel.value = "";
+      if (gSel) gSel.value = "";
+      if (cSel) cSel.value = "";
+      if (stSel) stSel.value = "";
+
       voterTagFilter = opts.tag || "";
       voterVipOnly = !!opts.vip;
-      if (opts.ageGroup !== undefined) document.getElementById("voterAgeFilter").value = opts.ageGroup;
-      if (opts.gender !== undefined) document.getElementById("voterGenderFilter").value = opts.gender;
-      if (opts.caste !== undefined) document.getElementById("voterCasteFilter").value = opts.caste;
-      if (opts.status !== undefined) document.getElementById("voterStatusFilter").value = opts.status;
+      if (opts.ageGroup !== undefined && aSel) aSel.value = opts.ageGroup;
+      if (opts.gender !== undefined && gSel) gSel.value = opts.gender;
+      if (opts.caste !== undefined && cSel) cSel.value = opts.caste;
+      if (opts.status !== undefined && stSel) stSel.value = opts.status;
       voterDisplayLimit = 200;
       switchTab("voters");
       syncVoterFilterPillUI();
@@ -3459,7 +3674,11 @@
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
-      document.getElementById("tmRole").value = "BOOTH";
+      const opts = getAssignableRolesForCurrentUser();
+      const roleSel = document.getElementById("tmRole");
+      if (roleSel && opts.length) {
+        roleSel.value = opts.some(o => o.val === "BOOTH") ? "BOOTH" : opts[opts.length - 1].val;
+      }
       onTeamRoleChange();
       updatePannaRangeCounter();
       clearFormDirty("team");
@@ -3479,6 +3698,23 @@
 
       if (!name || !user_id || !pin) { showToast("पूरा नाम, User ID और PIN आवश्यक हैं।", "error"); return; }
       if (phone && phone.length !== 10) { showToast("मोबाइल नंबर ठीक 10 अंकों का होना चाहिए।", "error"); return; }
+
+      if (!["ADMIN", "ASSEMBLY"].includes(currentRole)) {
+        if (getRoleRank(role) >= getRoleRank(currentRole)) {
+          showToast("आप अपने बराबर या ऊपर के पद का सदस्य नहीं बना सकते।", "error");
+          return;
+        }
+        const allowed = getAllowedBoothSet();
+        const reqBooths = parseBoothSet(booth_no);
+        if (!reqBooths.size) { showToast("कृपया अपने आवंटित क्षेत्र का बूथ नं. दर्ज करें।", "error"); return; }
+        for (const b of reqBooths) {
+          if (allowed && !allowed.has(b)) {
+            showToast(`बूथ नं. ${b} आपके अधिकार क्षेत्र में नहीं है।`, "error");
+            return;
+          }
+        }
+      }
+
       if (role === "PANNA") {
         if (!booth_no) { showToast("पन्ना प्रमुख के लिए बूथ नं. आवश्यक है।", "error"); return; }
         if (!pannaPage) { showToast("पन्ना प्रमुख के लिए पेज / पन्ना नं. आवश्यक है।", "error"); return; }
@@ -3491,7 +3727,9 @@
         const res = await apiCall("create_user", {
           access_id: activeAssemblyId, sheet_url: activeSheetUrl,
           user_id, pin, name, phone, role, booth_no, assigned_scope, start_sr_no, end_sr_no,
-          assigned_by_id: currentUser.user_id || "ADMIN"
+          assigned_by_id: currentUser.user_id || "ADMIN",
+          actor_role: currentRole,
+          actor_booth_no: currentUser?.booth_no || ""
         }, true);
         if (!res || !res.ok) { showToast(res && res.error ? res.error : "सदस्य सेव नहीं हुआ।", "error"); return; }
         const createdObj = {
@@ -3577,7 +3815,8 @@
       const boothFilterSet = boothRaw ? parseBoothSet(boothRaw) : null;
       const q = String(document.getElementById("teamSearch")?.value || "").trim().toLowerCase();
       const isAdmin = currentRole === "ADMIN";
-      const list = liveUsers.filter(u => {
+      const scopedUsers = getVisibleTeamUsers();
+      const list = scopedUsers.filter(u => {
         if (roleF && String(u.role || "").toUpperCase() !== roleF) return false;
         if (boothFilterSet && boothFilterSet.size > 0) {
           const uBooths = parseBoothSet(u.booth_no || "");
@@ -3590,7 +3829,7 @@
         if (!q) return true;
         return `${u.name || ""} ${u.user_id || ""} ${u.phone || ""} ${u.role || ""} ${u.booth_no || ""} ${u.assigned_scope || ""}`.toLowerCase().includes(q);
       });
-      document.getElementById("teamSubCount").textContent = `कुल ${list.length} / ${liveUsers.length} सदस्य दिख रहे हैं`;
+      document.getElementById("teamSubCount").textContent = `कुल ${list.length} / ${scopedUsers.length} सदस्य दिख रहे हैं`;
       if (!list.length) {
         wrap.innerHTML = `<div class="text-center text-xs font-semibold text-slate-400 py-6">चुने हुए फ़िल्टर में कोई टीम सदस्य नहीं मिला।</div>`;
         return;
@@ -3598,6 +3837,7 @@
       wrap.innerHTML = list.map(u => {
         const active = String(u.status || "ACTIVE").toUpperCase() === "ACTIVE";
         const isPannaUser = String(u.role || "").toUpperCase() === "PANNA";
+        const canEdit = canManageTeamMember(u);
         const ph = String(u.phone || "").replace(/\D/g, "");
         const uidSafe = escJsAttr(u.user_id || "");
         return `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
@@ -3613,13 +3853,13 @@
           </div>
           <div class="flex flex-wrap items-center gap-1 shrink-0">
             ${isPannaUser ? `<button type="button" onclick="printSinglePannaKit('${uidSafe}')" title="इनकी पन्ना किट प्रिंट करें" class="px-2 py-1.5 rounded-lg bg-purple-700 text-white text-[10px] font-black">📋 किट</button>` : ""}
-            <button type="button" onclick="openEditUserModal('${uidSafe}')" title="सदस्य विवरण एडिट करें" class="px-2 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[10px] font-black">✏️</button>
+            ${canEdit ? `<button type="button" onclick="openEditUserModal('${uidSafe}')" title="सदस्य विवरण एडिट करें" class="px-2 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[10px] font-black">✏️</button>` : ""}
             <button type="button" onclick="downloadWorkerIdCardPng('${uidSafe}')" title="डिजिटल नियुक्ति / परिचय कार्ड (PNG)" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black">🪪</button>
             ${ph ? `<a href="tel:${ph}" class="px-2 py-1.5 rounded-lg bg-blue-900 text-white text-[10px] font-black">📞</a>` : ""}
             ${ph ? `<a href="https://wa.me/${ph.length === 10 ? "91" + ph : ph}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black">💬</a>` : ""}
             ${isAdmin ? `<button type="button" onclick="impersonateUser('${uidSafe}')" title="इनकी आईडी देखें" class="px-2 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-black">👁</button>` : ""}
-            <button type="button" onclick="openChangePinModal('${uidSafe}')" title="PIN बदलें" class="px-2 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-black">🔑</button>
-            <button type="button" onclick="confirmToggleUserStatus('${uidSafe}','${active ? "INACTIVE" : "ACTIVE"}')" class="px-2 py-1.5 rounded-lg ${active ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"} text-[10px] font-black">${active ? "बंद" : "चालू"}</button>
+            ${canEdit ? `<button type="button" onclick="openChangePinModal('${uidSafe}')" title="PIN बदलें" class="px-2 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-[10px] font-black">🔑</button>` : ""}
+            ${canEdit ? `<button type="button" onclick="confirmToggleUserStatus('${uidSafe}','${active ? "INACTIVE" : "ACTIVE"}')" class="px-2 py-1.5 rounded-lg ${active ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"} text-[10px] font-black">${active ? "बंद" : "चालू"}</button>` : ""}
           </div>
         </div>`;
       }).join("");
@@ -3628,8 +3868,10 @@
     function openEditUserModal(uid) {
       const u = liveUsers.find(x => String(x.user_id || "").toLowerCase() === String(uid).toLowerCase());
       if (!u) { showToast("सदस्य नहीं मिला।", "error"); return; }
+      if (!canManageTeamMember(u)) { showToast("इस सदस्य को एडिट करने का अधिकार आपके पास नहीं है।", "error"); return; }
       const r = String(u.role || "BOOTH").toUpperCase();
       const uidSafe = escJsAttr(u.user_id || "");
+      const roleOpts = getAssignableRolesForCurrentUser();
       openModal(`✏️ टीम सदस्य एडिट — ${u.user_id}`, `
         <div class="space-y-2.5">
           <div>
@@ -3644,10 +3886,7 @@
             <div>
               <label class="block text-[10px] font-black text-slate-600 mb-1">पद / रोल</label>
               <select id="euRole" onchange="document.getElementById('euPannaBox').classList.toggle('hidden', this.value!=='PANNA')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                <option value="MANDAL" ${r === "MANDAL" ? "selected" : ""}>मंडल अध्यक्ष (MANDAL)</option>
-                <option value="SHAKTIKENDRA" ${r === "SHAKTIKENDRA" ? "selected" : ""}>शक्तिकेंद्र प्रभारी</option>
-                <option value="BOOTH" ${r === "BOOTH" ? "selected" : ""}>बूथ अध्यक्ष (BOOTH)</option>
-                <option value="PANNA" ${r === "PANNA" ? "selected" : ""}>पन्ना प्रमुख (PANNA)</option>
+                ${roleOpts.map(o => `<option value="${o.val}" ${r === o.val ? "selected" : ""}>${o.label}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -3689,6 +3928,14 @@
 
       if (!name) { showToast("पूरा नाम आवश्यक है।", "error"); return; }
       if (phone && phone.length !== 10) { showToast("मोबाइल नंबर ठीक 10 अंकों का होना चाहिए।", "error"); return; }
+      if (!["ADMIN", "ASSEMBLY"].includes(currentRole)) {
+        if (getRoleRank(role) >= getRoleRank(currentRole)) { showToast("आप अपने बराबर या ऊपर का पद नहीं दे सकते।", "error"); return; }
+        const allowed = getAllowedBoothSet();
+        const reqBooths = parseBoothSet(booth_no);
+        for (const b of reqBooths) {
+          if (allowed && !allowed.has(b)) { showToast(`बूथ नं. ${b} आपके अधिकार क्षेत्र में नहीं है।`, "error"); return; }
+        }
+      }
       if (role === "PANNA") {
         const s = parseInt(start_sr_no, 10), e = parseInt(end_sr_no, 10);
         if (isNaN(s) || isNaN(e) || s <= 0 || e < s || (e - s) + 1 > 31) {
@@ -3699,7 +3946,9 @@
       await withButtonLock(btn, "सेव...", async () => {
         const res = await apiCall("edit_user", {
           access_id: activeAssemblyId, sheet_url: activeSheetUrl,
-          user_id: uid, name, phone, role, booth_no, assigned_scope, start_sr_no, end_sr_no, new_pin
+          user_id: uid, name, phone, role, booth_no, assigned_scope, start_sr_no, end_sr_no, new_pin,
+          actor_role: currentRole,
+          actor_booth_no: currentUser?.booth_no || ""
         }, true);
         if (!res || !res.ok) { showToast(res && res.error ? res.error : "अपडेट विफल!", "error"); return; }
         const u = liveUsers.find(x => String(x.user_id || "").toLowerCase() === String(uid).toLowerCase());
@@ -3728,7 +3977,10 @@
       const new_pin = String(document.getElementById("cpNewPin")?.value || "").trim();
       if (!new_pin) { showToast("नया PIN दर्ज करें।", "error"); return; }
       await withButtonLock(btn, "सेव...", async () => {
-        const res = await apiCall("update_user_status_pin", { access_id: activeAssemblyId, sheet_url: activeSheetUrl, user_id: uid, new_pin }, true);
+        const res = await apiCall("update_user_status_pin", {
+          access_id: activeAssemblyId, sheet_url: activeSheetUrl, user_id: uid, new_pin,
+          actor_role: currentRole, actor_booth_no: currentUser?.booth_no || ""
+        }, true);
         if (!res || !res.ok) { showToast(res && res.error ? res.error : "PIN बदलने में समस्या!", "error"); return; }
         closeModal();
         showToast("PIN सफलतापूर्वक बदल गया!", "success");
@@ -3740,7 +3992,10 @@
         nextStatus === "INACTIVE" ? "सदस्य निष्क्रिय करें?" : "सदस्य सक्रिय करें?",
         `${uid} को ${nextStatus === "INACTIVE" ? "लॉगिन करने से रोका जाएगा" : "पुनः लॉगिन अनुमति दी जाएगी"}।`,
         async () => {
-          const res = await apiCall("update_user_status_pin", { access_id: activeAssemblyId, sheet_url: activeSheetUrl, user_id: uid, status: nextStatus }, true);
+          const res = await apiCall("update_user_status_pin", {
+            access_id: activeAssemblyId, sheet_url: activeSheetUrl, user_id: uid, status: nextStatus,
+            actor_role: currentRole, actor_booth_no: currentUser?.booth_no || ""
+          }, true);
           if (!res || !res.ok) { showToast(res && res.error ? res.error : "अपडेट विफल!", "error"); return; }
           const u = liveUsers.find(x => String(x.user_id || "").toLowerCase() === String(uid).toLowerCase());
           if (u) u.status = nextStatus;
@@ -4039,7 +4294,8 @@
           showToast(`पूरी विधानसभा में "${q}" से कोई मतदाता नहीं मिला।`, "info");
           return;
         }
-        mergeVotersIntoCache(found);
+        // Do NOT mark searched booths as fully loaded so opening a booth later still loads all its voters!
+        mergeVotersIntoCache(found, false);
         const bf = document.getElementById("voterBoothFilter");
         if (bf) bf.value = "";
         voterDisplayLimit = 200;
@@ -4350,6 +4606,7 @@
         if (!res || !res.ok) {
           if (!navigator.onLine || String(res && res.error || "").includes("नेटवर्क")) {
             await enqueueOfflineUpdate("update_voter", reqPayload);
+            applyLocalStatsDelta(bn, { voted: v.voted }, { voted: nextVal });
             v.voted = nextVal;
             renderVotersTab();
             renderDashboard();
@@ -4359,12 +4616,8 @@
           showToast(res && res.error ? res.error : "अपडेट विफल!", "error");
           return;
         }
+        applyLocalStatsDelta(bn, { voted: v.voted }, { voted: nextVal });
         v.voted = nextVal;
-        if (liveStats) {
-          liveStats.voted_yes = Math.max(0, Number(liveStats.voted_yes || 0) + (nextVal === "YES" ? 1 : -1));
-          liveStats.booth_voted = liveStats.booth_voted || {};
-          liveStats.booth_voted[bn] = Math.max(0, Number(liveStats.booth_voted[bn] || 0) + (nextVal === "YES" ? 1 : -1));
-        }
         renderVotersTab();
         renderDashboard();
         showToast(`${v.name}: मतदान ${nextVal === "YES" ? "दर्ज ✓" : "हटाया गया"}`, "success");
@@ -4377,6 +4630,7 @@
       const srSafe = escJsAttr(sr);
       const isVoted = String(v.voted || "").trim().toUpperCase() === "YES";
       const isVip = String(v.is_vip || "").trim().toUpperCase() === "YES";
+      const curGenderCode = normalizeGenderCodeClient(v.gender);
       const houseStr = String(v.house_no || "").trim();
       const famCount = (houseStr && houseStr !== "0")
         ? liveVoters.filter(x => extractBoothNumber(x.booth_no || x.booth) === String(bn) && String(x.house_no || "").trim() === houseStr).length
@@ -4426,8 +4680,10 @@
             <div>
               <label class="block text-[10px] font-black text-slate-500 mb-1">लिंग</label>
               <select id="evGender" onchange="markFormDirty('modal')" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
-                <option value="M" ${genderLabelHi(v.gender) === "पुरुष" ? "selected" : ""}>पुरुष (M)</option>
-                <option value="F" ${genderLabelHi(v.gender) === "महिला" ? "selected" : ""}>महिला (F)</option>
+                <option value="" ${curGenderCode === "" ? "selected" : ""}>चुनें...</option>
+                <option value="M" ${curGenderCode === "M" ? "selected" : ""}>पुरुष (M)</option>
+                <option value="F" ${curGenderCode === "F" ? "selected" : ""}>महिला (F)</option>
+                <option value="O" ${curGenderCode === "O" ? "selected" : ""}>अन्य (O)</option>
               </select>
             </div>
           </div>
@@ -4481,24 +4737,38 @@
         mobile, support_tag, caste, house_no, block_name, gram_panchayat, age, gender, remarks, voted, is_vip, sync_family
       };
 
-      await withButtonLock(btn, sync_family ? "पूरा परिवार सेव..." : "सेव हो रहा है...", async () => {
+      await withButtonLock(btn, "सेव हो रहा...", async () => {
         const res = navigator.onLine ? await apiCall("update_voter", payload, true) : { ok: false, error: "नेटवर्क" };
         const isOfflineQueued = (!res || !res.ok) && (!navigator.onLine || String(res && res.error || "").includes("नेटवर्क"));
         if (!res || !res.ok) {
-          if (isOfflineQueued) await enqueueOfflineUpdate("update_voter", payload);
-          else { showToast(res && res.error ? res.error : "अपडेट विफल!", "error"); return; }
+          if (isOfflineQueued) {
+            await enqueueOfflineUpdate("update_voter", payload);
+          } else {
+            showToast(res && res.error ? res.error : "मतदाता अपडेट विफल!", "error");
+            return;
+          }
         }
 
-        // Update local cache
-        Object.assign(v, { mobile, support_tag, caste, house_no, block_name, gram_panchayat, age, gender, remarks, voted, is_vip });
+        // Update local cache & liveStats instantly so Admin Dashboard updates without needing refresh
+        const oldPrimary = {
+          mobile: v.mobile, support_tag: v.support_tag, caste: v.caste,
+          age: v.age, gender: v.gender, voted: v.voted, is_vip: v.is_vip
+        };
+        const nextPrimary = { mobile, support_tag, caste, house_no, block_name, gram_panchayat, age, gender, remarks, voted, is_vip };
+        applyLocalStatsDelta(bn, oldPrimary, nextPrimary);
+        Object.assign(v, nextPrimary);
+
         if (sync_family && house_no && house_no !== "0") {
           liveVoters.forEach(x => {
             if (extractBoothNumber(x.booth_no || x.booth) === String(bn) && String(x.house_no || "").trim() === house_no && String(x.sr_no || "") !== String(sr)) {
-              if (mobile.length === 10) x.mobile = mobile;
-              if (caste) x.caste = caste;
-              if (support_tag) x.support_tag = support_tag;
+              const oldFam = { mobile: x.mobile, support_tag: x.support_tag, caste: x.caste };
+              const nextFam = {};
+              if (mobile.length === 10) { x.mobile = mobile; nextFam.mobile = mobile; }
+              if (caste) { x.caste = caste; nextFam.caste = caste; }
+              if (support_tag) { x.support_tag = support_tag; nextFam.support_tag = support_tag; }
               if (block_name) x.block_name = block_name;
               if (gram_panchayat) x.gram_panchayat = gram_panchayat;
+              applyLocalStatsDelta(bn, oldFam, nextFam);
             }
           });
         }
@@ -4953,7 +5223,7 @@
         election_time: document.getElementById("stElecTime")?.value || liveSettings.election_time || "सुबह 7:00 से शाम 6:00 बजे तक",
         photo_url: document.getElementById("stPhotoUrl")?.value || liveSettings.photo_url || "",
         symbol_url: document.getElementById("stSymbolUrl")?.value || liveSettings.symbol_url || "",
-        slip_template: document.getElementById("stTemplate")?.value || liveSettings.slip_template || "bottom_banner"
+        slip_template: document.getElementById("stTemplate")?.value || liveSettings.slip_template || "classic__bottom"
       };
       const sampleVoter = {
         booth_no: "1", sr_no: "12", name: "रमेश कुमार शर्मा", relative_name: "मोहनलाल शर्मा",
